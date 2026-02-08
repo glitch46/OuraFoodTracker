@@ -584,53 +584,6 @@
             color: var(--star-dim);
         }
 
-        /* Hydration */
-        .hydration-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .hydration-drops {
-            display: flex;
-            gap: 6px;
-        }
-
-        .water-drop {
-            width: 24px;
-            height: 24px;
-            background: rgba(0, 212, 255, 0.1);
-            border: 1px solid rgba(0, 212, 255, 0.3);
-            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-            transition: all 0.3s ease;
-        }
-
-        .water-drop.filled {
-            background: var(--aurora-cyan);
-            box-shadow: 0 0 10px var(--aurora-cyan);
-        }
-
-        .hydration-controls {
-            display: flex;
-            gap: 8px;
-        }
-
-        .hydration-btn {
-            width: 32px;
-            height: 32px;
-            background: rgba(0, 212, 255, 0.1);
-            border: 1px solid rgba(0, 212, 255, 0.3);
-            border-radius: 8px;
-            color: var(--aurora-cyan);
-            font-size: 18px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .hydration-btn:hover {
-            background: rgba(0, 212, 255, 0.2);
-        }
-
         /* Quick Add */
         .quick-add-list {
             max-height: 200px;
@@ -818,12 +771,90 @@
             }
         }
 
+        /* Mobile Nav Toggle */
+        .mobile-nav-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1100;
+            background: rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+        .mobile-nav-toggle svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--aurora-cyan);
+        }
+        .mobile-nav-toggle:hover {
+            background: rgba(168, 85, 247, 0.3);
+        }
+
+        /* Mobile Sidebar Overlay */
+        .mobile-sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 1050;
+        }
+        .mobile-sidebar-overlay.active {
+            display: block;
+        }
+
+        /* Mobile Sidebar Panel */
+        .mobile-sidebar-panel {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 300px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--void) 0%, var(--deep-space) 100%);
+            border-right: 1px solid var(--card-border);
+            z-index: 1060;
+            overflow-y: auto;
+            padding: 20px;
+            transition: left 0.3s ease;
+        }
+        .mobile-sidebar-panel.active {
+            left: 0;
+        }
+        .mobile-sidebar-panel .sidebar-card,
+        .mobile-sidebar-panel .nav-card {
+            margin-bottom: 16px;
+        }
+        .mobile-close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: var(--star-dim);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .mobile-close-btn:hover {
+            color: var(--aurora-pink);
+        }
+
         @media (max-width: 1024px) {
             .dashboard {
                 grid-template-columns: 1fr;
+                padding-top: 70px;
             }
             .sidebar, .right-sidebar {
                 display: none;
+            }
+            .mobile-nav-toggle {
+                display: block;
             }
             .oura-section {
                 grid-template-columns: repeat(3, 1fr);
@@ -845,6 +876,24 @@
 </head>
 <body>
     <div class="starfield"></div>
+
+    <!-- Mobile Nav Toggle Button -->
+    <button class="mobile-nav-toggle" onclick="toggleMobileSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+    </button>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay" onclick="toggleMobileSidebar()"></div>
+
+    <!-- Mobile Sidebar Panel -->
+    <div class="mobile-sidebar-panel" id="mobileSidebarPanel">
+        <button class="mobile-close-btn" onclick="toggleMobileSidebar()">×</button>
+        <div id="mobile-sidebar-content">
+            <!-- Content cloned from sidebars via JS -->
+        </div>
+    </div>
 
     <div class="dashboard">
         <!-- Header -->
@@ -1135,27 +1184,6 @@
                 </div>
             </div>
 
-            <!-- Hydration -->
-            <div class="sidebar-card">
-                <div class="sidebar-title">💧 Hydration</div>
-                <div class="hydration-row">
-                    <div class="hydration-drops">
-                        <div class="water-drop" data-index="0"></div>
-                        <div class="water-drop" data-index="1"></div>
-                        <div class="water-drop" data-index="2"></div>
-                        <div class="water-drop" data-index="3"></div>
-                        <div class="water-drop" data-index="4"></div>
-                        <div class="water-drop" data-index="5"></div>
-                        <div class="water-drop" data-index="6"></div>
-                        <div class="water-drop" data-index="7"></div>
-                    </div>
-                    <div class="hydration-controls">
-                        <button class="hydration-btn" onclick="adjustHydration(-1)">−</button>
-                        <button class="hydration-btn" onclick="adjustHydration(1)">+</button>
-                    </div>
-                </div>
-            </div>
-
             <!-- Quick Add -->
             <div class="sidebar-card">
                 <div class="sidebar-title">⚡ Quick Add</div>
@@ -1201,7 +1229,6 @@
         // STATE
         // ============================================
         let currentDate = new Date();
-        let hydrationCount = 0;
         let currentMealType = '';
         let todaysTotals = { calories: 0, protein: 0, carbs: 0, fat: 0 };
         let ouraData = { readiness: 0, sleep: 0, activity: 0, steps: 0 };
@@ -1557,7 +1584,6 @@
                 console.error('Error loading data:', error);
             }
 
-            loadHydration();
             loadWeightHistory();
         }
 
@@ -1693,33 +1719,6 @@
         }
 
         // ============================================
-        // HYDRATION
-        // ============================================
-        function adjustHydration(delta) {
-            hydrationCount = Math.max(0, Math.min(8, hydrationCount + delta));
-            updateHydrationDisplay();
-            saveHydration();
-        }
-
-        function updateHydrationDisplay() {
-            document.querySelectorAll('.water-drop').forEach((drop, index) => {
-                drop.classList.toggle('filled', index < hydrationCount);
-            });
-        }
-
-        function loadHydration() {
-            const dateStr = formatDate(currentDate);
-            const stored = localStorage.getItem(`hydration_${dateStr}`);
-            hydrationCount = stored ? parseInt(stored) : 0;
-            updateHydrationDisplay();
-        }
-
-        function saveHydration() {
-            const dateStr = formatDate(currentDate);
-            localStorage.setItem(`hydration_${dateStr}`, hydrationCount.toString());
-        }
-
-        // ============================================
         // WEIGHT LOG
         // ============================================
         async function logWeight() {
@@ -1777,6 +1776,35 @@
             }
             if (e.key === 'Escape') closeAddFoodModal();
         });
+
+        // ============================================
+        // MOBILE SIDEBAR
+        // ============================================
+        function toggleMobileSidebar() {
+            const overlay = document.getElementById('mobileSidebarOverlay');
+            const panel = document.getElementById('mobileSidebarPanel');
+            const isActive = panel.classList.contains('active');
+            
+            if (isActive) {
+                overlay.classList.remove('active');
+                panel.classList.remove('active');
+            } else {
+                // Clone sidebar content if not already done
+                const container = document.getElementById('mobile-sidebar-content');
+                if (container.children.length <= 1) {
+                    const leftSidebar = document.querySelector('.sidebar');
+                    const rightSidebar = document.querySelector('.right-sidebar');
+                    if (leftSidebar) {
+                        container.innerHTML = leftSidebar.innerHTML;
+                    }
+                    if (rightSidebar) {
+                        container.innerHTML += rightSidebar.innerHTML;
+                    }
+                }
+                overlay.classList.add('active');
+                panel.classList.add('active');
+            }
+        }
 
         // ============================================
         // INIT
