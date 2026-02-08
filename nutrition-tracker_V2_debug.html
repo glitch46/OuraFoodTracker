@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Debug Test</title>
+</head>
+<body>
+    <h1>Debug Test Page</h1>
+    <div id="status">Testing...</div>
+    <div id="output"></div>
+    
+    <script>
+        // Use relative URLs so it works regardless of how you access it
+        const API_BASE = '/api/v1';
+        
+        async function testAPI() {
+            const output = document.getElementById('output');
+            const status = document.getElementById('status');
+            
+            try {
+                status.textContent = 'Testing API connection...';
+                
+                // Test 1: Health check
+                const healthRes = await fetch('/api/health');
+                const healthData = await healthRes.json();
+                output.innerHTML += `<p>✅ Health: ${JSON.stringify(healthData)}</p>`;
+                
+                // Test 2: Get entries
+                const entriesRes = await fetch(`${API_BASE}/entries/2026-02-04`);
+                if (!entriesRes.ok) {
+                    throw new Error(`Entries API returned ${entriesRes.status}: ${entriesRes.statusText}`);
+                }
+                const entriesData = await entriesRes.json();
+                output.innerHTML += `<p>✅ Entries: ${entriesData.entries.length} found</p>`;
+                output.innerHTML += `<pre>${JSON.stringify(entriesData.entries[0], null, 2)}</pre>`;
+                
+                // Test 3: Get Oura
+                const ouraRes = await fetch(`${API_BASE}/oura/2026-02-04`);
+                const ouraData = await ouraRes.json();
+                output.innerHTML += `<p>✅ Oura: ${JSON.stringify(ouraData)}</p>`;
+                
+                status.textContent = '✅ All tests passed!';
+            } catch (error) {
+                status.textContent = '❌ Error: ' + error.message;
+                output.innerHTML += `<p style="color: red;">Error: ${error.message}</p>`;
+                output.innerHTML += `<p style="color: red;">Stack: ${error.stack}</p>`;
+            }
+        }
+        
+        testAPI();
+    </script>
+</body>
+</html>

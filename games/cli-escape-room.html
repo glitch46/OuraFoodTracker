@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLI Escape Room | Terminal Puzzle Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-terminal: #0d1117;
+            --accent: #00d4aa;
+            --accent-glow: rgba(0, 212, 170, 0.2);
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: rgba(255,255,255,0.1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        h1 { font-size: 28px; margin-bottom: 8px; }
+        .subtitle { color: var(--text-secondary); }
+        
+        .room-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-secondary);
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .room-name { font-weight: 600; color: var(--accent); }
+        .timer { font-family: 'JetBrains Mono', monospace; font-size: 18px; }
+        .hints-left { color: var(--warning); }
+        
+        .terminal {
+            background: var(--bg-terminal);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .terminal-header {
+            background: var(--bg-secondary);
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .terminal-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .btn-red { background: var(--danger); }
+        .btn-yellow { background: var(--warning); }
+        .btn-green { background: var(--success); }
+        
+        .terminal-title {
+            margin-left: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        .terminal-body {
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            min-height: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .output-line {
+            margin-bottom: 8px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        .output-prompt { color: var(--accent); }
+        .output-command { color: #a5d6ff; }
+        .output-error { color: var(--danger); }
+        .output-success { color: var(--success); }
+        .output-hint { color: var(--warning); }
+        .output-file { color: #f59e0b; }
+        .output-dir { color: #3b82f6; }
+        
+        .input-line {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .prompt {
+            color: var(--accent);
+            margin-right: 8px;
+            white-space: nowrap;
+        }
+        
+        #commandInput {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            flex: 1;
+            outline: none;
+        }
+        
+        .help-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .help-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+        
+        .help-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        
+        .help-item {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            padding: 8px;
+            background: var(--bg-terminal);
+            border-radius: 6px;
+        }
+        
+        .help-item code {
+            color: var(--accent);
+        }
+        
+        .inventory {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .inventory-title {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        
+        .inventory-items {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .inventory-item {
+            padding: 4px 12px;
+            background: rgba(0, 212, 170, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 100px;
+            font-size: 12px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            background: var(--accent);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        
+        .modal.show { display: flex; }
+        
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            text-align: center;
+        }
+        
+        .modal-title { font-size: 24px; margin-bottom: 15px; }
+        .modal-emoji { font-size: 48px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 CLI Escape Room</h1>
+            <p class="subtitle">Use terminal commands to solve puzzles and escape</p>
+        </header>
+
+        <div class="room-info">
+            <div class="room-name" id="roomName">Room 1: The Locked Directory</div>
+            <div class="timer" id="timer">⏱️ 00:00</div>
+            <div class="hints-left" id="hintsLeft">💡 Hints: 3</div>
+        </div>
+
+        <div class="terminal">
+            <div class="terminal-header">
+                <span class="terminal-btn btn-red"></span>
+                <span class="terminal-btn btn-yellow"></span>
+                <span class="terminal-btn btn-green"></span>
+                <span class="terminal-title">escape-room@terminal ~ bash</span>
+            </div>
+            <div class="terminal-body" id="terminalBody">
+                <div class="output-line output-success">Welcome to the CLI Escape Room!</div>
+                <div class="output-line">Type 'help' for available commands or 'hint' if you're stuck.</div>
+                <div class="output-line"></div>
+            </div>
+            <div class="input-line">
+                <span class="prompt" id="prompt">user@room1:~$</span>
+                <input type="text" id="commandInput" autofocus autocomplete="off" spellcheck="false">
+            </div>
+        </div>
+
+        <div class="help-panel">
+            <div class="help-title">📚 Available Commands</div>
+            <div class="help-grid" id="helpGrid">
+                <div class="help-item"><code>ls</code> - List files</div>
+                <div class="help-item"><code>cd</code> - Change directory</div>
+                <div class="help-item"><code>cat</code> - View file contents</div>
+                <div class="help-item"><code>grep</code> - Search text</div>
+                <div class="help-item"><code>find</code> - Find files</div>
+                <div class="help-item"><code>hint</code> - Get a hint</div>
+            </div>
+            <div class="inventory" id="inventory" style="display:none">
+                <div class="inventory-title">🎒 Inventory</div>
+                <div class="inventory-items" id="inventoryItems"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="victoryModal">
+        <div class="modal-content">
+            <div class="modal-emoji">🎉</div>
+            <div class="modal-title">Room Escaped!</div>
+            <p id="victoryText">You solved the puzzle!</p>
+            <button class="btn" onclick="nextRoom()">Next Room →</button>
+        </div>
+    </div>
+
+    <script>
+        const rooms = [
+            {
+                id: 1,
+                name: "The Locked Directory",
+                prompt: "user@room1:~$",
+                startPath: "~",
+                description: "You're trapped in a directory. Find the key to unlock the door.",
+                fs: {
+                    "~": {
+                        type: "dir",
+                        content: ["README.txt", "locked_door", "drawer", ".hidden_key"]
+                    },
+                    "~/README.txt": {
+                        type: "file",
+                        content: "Welcome to Room 1.\nThe door is locked.\nLook everywhere... even hidden places."
+                    },
+                    "~/locked_door": {
+                        type: "file",
+                        content: "🔒 DOOR IS LOCKED\nUse the 'unlock' command with the key file."
+                    },
+                    "~/drawer": {
+                        type: "dir",
+                        content: ["note.txt"]
+                    },
+                    "~/drawer/note.txt": {
+                        type: "file",
+                        content: "The key is not in here...\nTry looking for hidden files."
+                    },
+                    "~/.hidden_key": {
+                        type: "file",
+                        content: "GOLDEN_KEY_42"
+                    }
+                },
+                hints: [
+                    "Use 'ls -la' to see hidden files (starting with .)",
+                    "Hidden files start with a dot, like .hidden_key",
+                    "Try: cat .hidden_key"
+                ],
+                checkWin: (cmd, output, state) => {
+                    if (cmd.includes('unlock') && cmd.includes('.hidden_key')) {
+                        return { win: true, message: "🎉 You found the hidden key and escaped Room 1!" };
+                    }
+                    if (cmd === 'unlock') {
+                        return { win: false, message: "You need to specify which key to use. Example: unlock .hidden_key" };
+                    }
+                    return { win: false };
+                }
+            },
+            {
+                id: 2,
+                name: "The Password Vault",
+                prompt: "user@room2:~$",
+                startPath: "~",
+                description: "Find the password hidden in the vault files.",
+                fs: {
+                    "~": {
+                        type: "dir",
+                        content: ["vault", "clues", "door.exe"]
+                    },
+                    "~/vault": {
+                        type: "dir",
+                        content: ["data1.txt", "data2.txt", "data3.txt", "secret.txt"]
+                    },
+                    "~/vault/data1.txt": {
+                        type: "file",
+                        content: "Username: admin\nPassword: not_here"
+                    },
+                    "~/vault/data2.txt": {
+                        type: "file",
+                        content: "System log: ERROR\nPassword: try_again"
+                    },
+                    "~/vault/data3.txt": {
+                        type: "file",
+                        content: "Config file\nPassword: keep_looking"
+                    },
+                    "~/vault/secret.txt": {
+                        type: "file",
+                        content: "🎯 PASSWORD FOUND: ESCAPE123"
+                    },
+                    "~/clues": {
+                        type: "dir",
+                        content: ["hint.txt"]
+                    },
+                    "~/clues/hint.txt": {
+                        type: "file",
+                        content: "The password has 'ESCAPE' in it. Use grep to search for it."
+                    },
+                    "~/door.exe": {
+                        type: "file",
+                        content: "RUN door.exe PASSWORD to escape"
+                    }
+                },
+                hints: [
+                    "Use grep to search for 'ESCAPE' in the vault directory",
+                    "Try: grep ESCAPE vault/*",
+                    "Then run: door.exe ESCAPE123"
+                ],
+                checkWin: (cmd, output, state) => {
+                    if (cmd === 'door.exe ESCAPE123' || cmd.includes('door.exe') && cmd.includes('ESCAPE123')) {
+                        return { win: true, message: "🎉 Correct password! Vault opened and you escaped Room 2!" };
+                    }
+                    if (cmd.includes('door.exe') && !cmd.includes('ESCAPE123')) {
+                        return { win: false, message: "Wrong password. Search the vault files for the correct one." };
+                    }
+                    return { win: false };
+                }
+            },
+            {
+                id: 3,
+                name: "The File Maze",
+                prompt: "user@room3:~$",
+                startPath: "~",
+                description: "Navigate through nested directories to find the exit.",
+                fs: {
+                    "~": {
+                        type: "dir",
+                        content: ["entrance", "README.txt"]
+                    },
+                    "~/README.txt": {
+                        type: "file",
+                        content: "Find your way through the maze.\nStart at entrance/ → follow the numbers → reach exit"
+                    },
+                    "~/entrance": {
+                        type: "dir",
+                        content: ["1"]
+                    },
+                    "~/entrance/1": {
+                        type: "dir",
+                        content: ["2"]
+                    },
+                    "~/entrance/1/2": {
+                        type: "dir",
+                        content: ["3"]
+                    },
+                    "~/entrance/1/2/3": {
+                        type: "dir",
+                        content: ["exit"]
+                    },
+                    "~/entrance/1/2/3/exit": {
+                        type: "file",
+                        content: "🚪 EXIT FOUND! Type 'escape' to exit the maze!"
+                    }
+                },
+                hints: [
+                    "Use cd to navigate deeper: cd entrance/1/2/3",
+                    "Or go step by step: cd entrance, then cd 1, etc.",
+                    "Once you see the exit file, type 'escape'"
+                ],
+                checkWin: (cmd, output, state) => {
+                    if (cmd === 'escape' && state.currentPath === '~/entrance/1/2/3') {
+                        return { win: true, message: "🎉 You navigated the maze and found the exit! Room 3 complete!" };
+                    }
+                    if (cmd === 'escape') {
+                        return { win: false, message: "You're not at the exit yet. Keep navigating deeper into the maze." };
+                    }
+                    return { win: false };
+                }
+            },
+            {
+                id: 4,
+                name: "The Corrupted Log",
+                prompt: "user@room4:~$",
+                startPath: "~",
+                description: "Find the secret code hidden in system logs.",
+                fs: {
+                    "~": {
+                        type: "dir",
+                        content: ["logs", "decoder"]
+                    },
+                    "~/logs": {
+                        type: "dir",
+                        content: ["system.log", "error.log", "access.log"]
+                    },
+                    "~/logs/system.log": {
+                        type: "file",
+                        content: `2024-01-15 INFO System started
+2024-01-15 INFO User login: admin
+2024-01-15 ERROR Disk full
+2024-01-15 INFO CODE_FRAGMENT_A: 42`
+                    },
+                    "~/logs/error.log": {
+                        type: "file",
+                        content: `ERROR: Connection failed
+ERROR: Timeout
+ERROR: Invalid CODE_FRAGMENT_B: 69
+ERROR: Retry successful`
+                    },
+                    "~/logs/access.log": {
+                        type: "file",
+                        content: `GET /home
+GET /admin
+GET /secret CODE_FRAGMENT_C: 007
+POST /logout`
+                    },
+                    "~/decoder": {
+                        type: "file",
+                        content: "Combine all CODE fragments in order (A-B-C) to unlock.\nUse: unlock CODE"
+                    }
+                },
+                hints: [
+                    "Search all logs for 'CODE_FRAGMENT' using grep",
+                    "Try: grep CODE_FRAGMENT logs/*",
+                    "The order is A-B-C, so: unlock 42-69-007"
+                ],
+                checkWin: (cmd, output, state) => {
+                    if (cmd === 'unlock 42-69-007' || cmd.includes('42-69-007')) {
+                        return { win: true, message: "🎉 Code cracked! The logs revealed the secret. Room 4 escaped!" };
+                    }
+                    if (cmd.includes('unlock')) {
+                        return { win: false, message: "Wrong code. Search the logs for CODE_FRAGMENT patterns." };
+                    }
+                    return { win: false };
+                }
+            },
+            {
+                id: 5,
+                name: "The Archive Heist",
+                prompt: "user@room5:~$",
+                startPath: "~",
+                description: "Extract the treasure from a compressed archive.",
+                fs: {
+                    "~": {
+                        type: "dir",
+                        content: ["treasure.tar.gz", "INSTRUCTIONS.txt"]
+                    },
+                    "~/INSTRUCTIONS.txt": {
+                        type: "file",
+                        content: "The treasure is locked in treasure.tar.gz\nExtract it to find the golden key!"
+                    },
+                    "~/treasure.tar.gz": {
+                        type: "archive",
+                        content: ["chest"],
+                        extracted: false
+                    },
+                    "~/chest": {
+                        type: "dir",
+                        content: ["golden_key.txt"],
+                        locked: true
+                    },
+                    "~/chest/golden_key.txt": {
+                        type: "file",
+                        content: "🗝️ THE GOLDEN KEY: FREEDOM"
+                    }
+                },
+                hints: [
+                    "You need to 'extract' the archive",
+                    "Try: extract treasure.tar.gz",
+                    "Then read the golden key file"
+                ],
+                checkWin: (cmd, output, state) => {
+                    if (cmd === 'cat chest/golden_key.txt' || cmd === 'cat golden_key.txt') {
+                        if (state.fs['~/treasure.tar.gz'].extracted) {
+                            return { win: true, message: "🎉 You extracted the archive and found the Golden Key! All rooms escaped!" };
+                        }
+                    }
+                    if (cmd.includes('cat') && cmd.includes('golden_key') && !state.fs['~/treasure.tar.gz'].extracted) {
+                        return { win: false, message: "The chest is still compressed. Extract the archive first." };
+                    }
+                    return { win: false };
+                }
+            }
+        ];
+
+        let currentRoom = 0;
+        let currentPath = "~";
+        let hintsUsed = 0;
+        let startTime = Date.now();
+        let inventory = [];
+        let fs = JSON.parse(JSON.stringify(rooms[0].fs));
+
+        function updatePrompt() {
+            document.getElementById('prompt').textContent = rooms[currentRoom].prompt.replace('~', currentPath.split('/').pop() || '~');
+        }
+
+        function output(text, type = '') {
+            const terminal = document.getElementById('terminalBody');
+            const line = document.createElement('div');
+            line.className = 'output-line';
+            if (type) line.classList.add(`output-${type}`);
+            line.textContent = text;
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function executeCommand(cmd) {
+            const parts = cmd.trim().split(' ');
+            const command = parts[0];
+            const args = parts.slice(1);
+
+            // Show command in terminal
+            output(`${rooms[currentRoom].prompt} ${cmd}`, 'command');
+
+            // Check for win condition first
+            const winCheck = rooms[currentRoom].checkWin(cmd, '', { currentPath, fs });
+            if (winCheck.message && !winCheck.win) {
+                output(winCheck.message, 'hint');
+            }
+            if (winCheck.win) {
+                output(winCheck.message, 'success');
+                showVictory(winCheck.message);
+                return;
+            }
+
+            // Process command
+            switch (command) {
+                case 'help':
+                    output('Available commands: ls, cd, cat, grep, find, hint, clear, unlock, extract, escape', 'hint');
+                    break;
+                
+                case 'ls':
+                    const showHidden = args.includes('-la') || args.includes('-a');
+                    const dir = getDir(currentPath);
+                    if (dir) {
+                        const items = dir.content.filter(item => showHidden || !item.startsWith('.'));
+                        items.forEach(item => {
+                            const fullPath = `${currentPath}/${item}`.replace('//', '/');
+                            const isDir = fs[fullPath] && fs[fullPath].type === 'dir';
+                            output(isDir ? `📁 ${item}/` : `📄 ${item}`, isDir ? 'dir' : 'file');
+                        });
+                    }
+                    break;
+
+                case 'cd':
+                    const target = args[0] || '~';
+                    if (target === '~') {
+                        currentPath = '~';
+                    } else if (target === '..') {
+                        currentPath = currentPath.split('/').slice(0, -1).join('/') || '~';
+                    } else {
+                        const newPath = `${currentPath}/${target}`.replace('//', '/');
+                        if (fs[newPath] && fs[newPath].type === 'dir') {
+                            currentPath = newPath;
+                        } else {
+                            output(`cd: ${target}: No such directory`, 'error');
+                        }
+                    }
+                    updatePrompt();
+                    break;
+
+                case 'cat':
+                    const filePath = args[0]?.startsWith('/') ? args[0] : `${currentPath}/${args[0]}`.replace('//', '/');
+                    const file = fs[filePath];
+                    if (file && file.type === 'file') {
+                        output(file.content);
+                    } else if (file && file.type === 'dir') {
+                        output(`cat: ${args[0]}: Is a directory`, 'error');
+                    } else {
+                        output(`cat: ${args[0]}: No such file`, 'error');
+                    }
+                    break;
+
+                case 'grep':
+                    const pattern = args[0];
+                    const grepPath = args[1]?.replace('*', '') || currentPath;
+                    if (pattern) {
+                        output(`Searching for "${pattern}"...`, 'hint');
+                        Object.keys(fs).forEach(path => {
+                            if (path.startsWith(grepPath) && fs[path].type === 'file') {
+                                if (fs[path].content.includes(pattern)) {
+                                    output(`${path}: ${fs[path].content.split('\n').find(l => l.includes(pattern))}`);
+                                }
+                            }
+                        });
+                    }
+                    break;
+
+                case 'find':
+                    output('Searching all files...', 'hint');
+                    Object.keys(fs).forEach(path => {
+                        if (fs[path].type === 'file') {
+                            output(`Found: ${path}`);
+                        }
+                    });
+                    break;
+
+                case 'hint':
+                    if (hintsUsed < rooms[currentRoom].hints.length) {
+                        output(`💡 ${rooms[currentRoom].hints[hintsUsed]}`, 'hint');
+                        hintsUsed++;
+                        document.getElementById('hintsLeft').textContent = `💡 Hints: ${rooms[currentRoom].hints.length - hintsUsed}`;
+                    } else {
+                        output('No more hints available!', 'error');
+                    }
+                    break;
+
+                case 'clear':
+                    document.getElementById('terminalBody').innerHTML = '';
+                    break;
+
+                case 'extract':
+                    const archivePath = `${currentPath}/${args[0]}`.replace('//', '/');
+                    const archive = fs[archivePath];
+                    if (archive && archive.type === 'archive') {
+                        archive.extracted = true;
+                        archive.content.forEach(item => {
+                            fs[`${currentPath}/${item}`] = {
+                                type: 'dir',
+                                content: ['golden_key.txt']
+                            };
+                            fs[`${currentPath}/${item}/golden_key.txt`] = {
+                                type: 'file',
+                                content: '🗝️ THE GOLDEN KEY: FREEDOM'
+                            };
+                        });
+                        output(`Extracted ${args[0]}! Contents: ${archive.content.join(', ')}`, 'success');
+                    } else {
+                        output(`Cannot extract ${args[0]}`, 'error');
+                    }
+                    break;
+
+                case '':
+                    break;
+
+                default:
+                    output(`${command}: command not found. Type 'help' for available commands.`, 'error');
+            }
+        }
+
+        function getDir(path) {
+            return fs[path] || null;
+        }
+
+        function showVictory(message) {
+            document.getElementById('victoryText').textContent = message;
+            document.getElementById('victoryModal').classList.add('show');
+        }
+
+        function nextRoom() {
+            document.getElementById('victoryModal').classList.remove('show');
+            currentRoom++;
+            if (currentRoom >= rooms.length) {
+                output('', '');
+                output('🏆 CONGRATULATIONS! YOU ESCAPED ALL ROOMS!', 'success');
+                output(`Total time: ${document.getElementById('timer').textContent}`, 'hint');
+                return;
+            }
+            
+            // Reset for next room
+            fs = JSON.parse(JSON.stringify(rooms[currentRoom].fs));
+            currentPath = rooms[currentRoom].startPath;
+            hintsUsed = 0;
+            
+            document.getElementById('roomName').textContent = `Room ${rooms[currentRoom].id}: ${rooms[currentRoom].name}`;
+            document.getElementById('hintsLeft').textContent = `💡 Hints: ${rooms[currentRoom].hints.length}`;
+            document.getElementById('terminalBody').innerHTML = '';
+            
+            output(`Welcome to ${rooms[currentRoom].name}!`, 'success');
+            output(rooms[currentRoom].description);
+            output('Type "help" for commands or "hint" if stuck.');
+            updatePrompt();
+        }
+
+        // Timer
+        setInterval(() => {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const mins = Math.floor(elapsed / 60).toString().padStart(2, '0');
+            const secs = (elapsed % 60).toString().padStart(2, '0');
+            document.getElementById('timer').textContent = `⏱️ ${mins}:${secs}`;
+        }, 1000);
+
+        // Input handling
+        document.getElementById('commandInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const cmd = e.target.value;
+                executeCommand(cmd);
+                e.target.value = '';
+            }
+        });
+
+        // Initial setup
+        document.getElementById('roomName').textContent = `Room ${rooms[0].id}: ${rooms[0].name}`;
+        document.getElementById('hintsLeft').textContent = `💡 Hints: ${rooms[0].hints.length}`;
+        output(rooms[0].description);
+        output('');
+    </script>
+</body>
+</html>

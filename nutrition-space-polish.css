@@ -1,0 +1,905 @@
+/* ============================================
+   ASTROFUEL - SPACE-THEMED NUTRITION TRACKER
+   Responsive & Polish Stylesheet
+   ============================================ */
+
+/* CSS Variables */
+:root {
+    /* Core Colors */
+    --deep-space: #050508;
+    --void: #0a0a0f;
+    --nebula-purple: #1a1a2e;
+    --aurora-cyan: #00d4ff;
+    --aurora-pink: #ff6b9d;
+    --star-white: #e6f1ff;
+    --star-dim: #8b92a8;
+    
+    /* Macro Colors */
+    --calories: #ff4757;
+    --protein: #00d4ff;
+    --carbs: #7bed9f;
+    --fat: #ffa502;
+    
+    /* Shadows & Glows */
+    --glow-cyan: 0 0 30px rgba(0, 212, 255, 0.3);
+    --glow-pink: 0 0 30px rgba(255, 107, 157, 0.3);
+    
+    /* Animation Timing */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out-sine: cubic-bezier(0.37, 0, 0.63, 1);
+    --ease-spring: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    
+    /* Mobile Touch */
+    --touch-min: 44px;
+}
+
+/* ============================================
+   PAGE LOAD ANIMATIONS - Staggered Fade-ins
+   ============================================ */
+
+@keyframes page-fade-in {
+    from {
+        opacity: 0;
+        filter: blur(8px);
+    }
+    to {
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+@keyframes slide-up-fade {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes scale-in {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+body {
+    animation: page-fade-in 0.6s var(--ease-out-expo) forwards;
+}
+
+/* Header animation */
+header {
+    opacity: 0;
+    animation: slide-up-fade 0.6s var(--ease-out-expo) 0.1s forwards;
+}
+
+/* Staggered macro card animations */
+.macro-card {
+    opacity: 0;
+    animation: scale-in 0.5s var(--ease-spring) forwards;
+}
+
+.macro-card:nth-child(1) { animation-delay: 0.2s; }
+.macro-card:nth-child(2) { animation-delay: 0.35s; }
+.macro-card:nth-child(3) { animation-delay: 0.5s; }
+.macro-card:nth-child(4) { animation-delay: 0.65s; }
+
+/* Meal section animation */
+.meal-section {
+    opacity: 0;
+    animation: slide-up-fade 0.6s var(--ease-out-expo) 0.8s forwards;
+}
+
+/* Staggered meal cards */
+.meal-card {
+    opacity: 0;
+    animation: slide-up-fade 0.5s var(--ease-out-expo) forwards;
+}
+
+.meal-card:nth-child(1) { animation-delay: 0.9s; }
+.meal-card:nth-child(2) { animation-delay: 1.0s; }
+.meal-card:nth-child(3) { animation-delay: 1.1s; }
+.meal-card:nth-child(4) { animation-delay: 1.2s; }
+
+/* ============================================
+   MACRO RING ANIMATIONS - Completion Effects
+   ============================================ */
+
+@keyframes ring-progress {
+    from {
+        stroke-dashoffset: var(--ring-circumference, 415);
+    }
+    to {
+        stroke-dashoffset: var(--target-offset);
+    }
+}
+
+@keyframes pulse-glow-intense {
+    0%, 100% {
+        filter: drop-shadow(0 0 8px var(--card-color));
+    }
+    50% {
+        filter: drop-shadow(0 0 20px var(--card-color)) drop-shadow(0 0 40px var(--card-color));
+    }
+}
+
+@keyframes orbital-spin {
+    from {
+        transform: rotate(-90deg);
+    }
+    to {
+        transform: rotate(270deg);
+    }
+}
+
+.orbital-progress {
+    animation: 
+        ring-progress 1.5s var(--ease-out-expo) forwards,
+        pulse-glow-intense 2s ease-in-out 1.5s infinite;
+}
+
+/* Completion celebration effect */
+.macro-card.complete .orbital-progress {
+    animation: 
+        ring-progress 1.5s var(--ease-out-expo) forwards,
+        pulse-glow-intense 1s ease-in-out 1.5s infinite;
+}
+
+.macro-card.complete .orbital-ring::after {
+    content: '✦';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 180%;
+    color: var(--card-color);
+    animation: star-twinkle 1.5s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes star-twinkle {
+    0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+}
+
+/* ============================================
+   MEAL CARD HOVER EFFECTS - Enhanced
+   ============================================ */
+
+.meal-card {
+    transition: 
+        transform 0.4s var(--ease-out-expo),
+        box-shadow 0.4s ease,
+        border-color 0.3s ease;
+    will-change: transform;
+}
+
+.meal-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(0, 212, 255, 0.1) 0%,
+        transparent 50%,
+        rgba(255, 107, 157, 0.05) 100%
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    border-radius: inherit;
+}
+
+.meal-card:hover {
+    transform: translateY(-8px) scale(1.01);
+    box-shadow: 
+        0 25px 50px rgba(0, 0, 0, 0.4),
+        0 0 30px rgba(0, 212, 255, 0.1);
+    border-color: rgba(0, 212, 255, 0.3);
+}
+
+.meal-card:hover::before {
+    opacity: 1;
+}
+
+.meal-card:hover .meal-add-icon {
+    background: var(--aurora-cyan);
+    color: var(--deep-space);
+    transform: rotate(90deg) scale(1.1);
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+}
+
+/* Active state for touch devices */
+.meal-card:active {
+    transform: translateY(-4px) scale(0.98);
+}
+
+/* ============================================
+   MODAL ANIMATIONS - Open/Close Transitions
+   ============================================ */
+
+@keyframes modal-backdrop-in {
+    from {
+        opacity: 0;
+        backdrop-filter: blur(0);
+    }
+    to {
+        opacity: 1;
+        backdrop-filter: blur(8px);
+    }
+}
+
+@keyframes modal-backdrop-out {
+    from {
+        opacity: 1;
+        backdrop-filter: blur(8px);
+    }
+    to {
+        opacity: 0;
+        backdrop-filter: blur(0);
+    }
+}
+
+@keyframes modal-content-in {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes modal-content-out {
+    from {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+    }
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 5, 8, 0.85);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    animation: modal-backdrop-in 0.3s var(--ease-out-expo) forwards;
+}
+
+.modal-overlay.closing {
+    animation: modal-backdrop-out 0.2s var(--ease-in-out-sine) forwards;
+    pointer-events: none;
+}
+
+.modal-content {
+    background: linear-gradient(135deg, rgba(26, 26, 46, 0.95), rgba(10, 10, 15, 0.98));
+    border: 1px solid rgba(0, 212, 255, 0.2);
+    border-radius: 24px;
+    padding: 32px;
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    opacity: 0;
+    animation: modal-content-in 0.4s var(--ease-spring) 0.1s forwards;
+    box-shadow: 
+        0 50px 100px rgba(0, 0, 0, 0.5),
+        0 0 60px rgba(0, 212, 255, 0.1);
+}
+
+.modal-overlay.closing .modal-content {
+    animation: modal-content-out 0.2s var(--ease-in-out-sine) forwards;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.modal-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--star-white), var(--aurora-cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.modal-close {
+    width: var(--touch-min);
+    height: var(--touch-min);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    color: var(--star-white);
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-close:hover {
+    background: rgba(255, 71, 87, 0.2);
+    border-color: var(--calories);
+    transform: rotate(90deg);
+}
+
+/* ============================================
+   LOADING STATES - Skeleton Screens
+   ============================================ */
+
+@keyframes skeleton-shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.skeleton {
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.03) 0%,
+        rgba(255, 255, 255, 0.08) 50%,
+        rgba(255, 255, 255, 0.03) 100%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.5s infinite;
+    border-radius: 8px;
+}
+
+.skeleton-macro-card {
+    background: rgba(10, 10, 15, 0.7);
+    border: 1px solid rgba(0, 212, 255, 0.1);
+    border-radius: 20px;
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.skeleton-ring {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+}
+
+.skeleton-text {
+    height: 16px;
+    width: 80px;
+}
+
+.skeleton-text-sm {
+    height: 12px;
+    width: 60px;
+}
+
+.skeleton-meal-card {
+    background: rgba(26, 26, 46, 0.5);
+    border: 1px solid rgba(0, 212, 255, 0.08);
+    border-radius: 16px;
+    padding: 24px;
+    height: 120px;
+}
+
+.loading-container {
+    display: contents;
+}
+
+/* Hide content while loading */
+.is-loading .content {
+    display: none;
+}
+
+/* ============================================
+   TOAST NOTIFICATIONS - Space Themed
+   ============================================ */
+
+@keyframes toast-slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(100%) translateY(-50%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) translateY(-50%);
+    }
+}
+
+@keyframes toast-slide-out {
+    from {
+        opacity: 1;
+        transform: translateX(0) translateY(-50%);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(100%) translateY(-50%);
+    }
+}
+
+@keyframes toast-pulse {
+    0%, 100% {
+        box-shadow: 0 0 20px var(--toast-glow);
+    }
+    50% {
+        box-shadow: 0 0 40px var(--toast-glow), 0 0 60px var(--toast-glow);
+    }
+}
+
+.toast-container {
+    position: fixed;
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.toast {
+    background: rgba(10, 10, 15, 0.95);
+    border: 1px solid var(--toast-border);
+    border-radius: 16px;
+    padding: 16px 20px;
+    min-width: 300px;
+    max-width: 400px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    pointer-events: all;
+    animation: 
+        toast-slide-in 0.4s var(--ease-spring) forwards,
+        toast-pulse 3s ease-in-out infinite;
+    backdrop-filter: blur(20px);
+    --toast-glow: rgba(0, 212, 255, 0.3);
+    --toast-border: rgba(0, 212, 255, 0.3);
+}
+
+.toast.hiding {
+    animation: toast-slide-out 0.3s var(--ease-in-out-sine) forwards;
+}
+
+.toast.error {
+    --toast-glow: rgba(255, 71, 87, 0.4);
+    --toast-border: rgba(255, 71, 87, 0.4);
+}
+
+.toast.success {
+    --toast-glow: rgba(123, 237, 159, 0.4);
+    --toast-border: rgba(123, 237, 159, 0.4);
+}
+
+.toast.warning {
+    --toast-glow: rgba(255, 165, 2, 0.4);
+    --toast-border: rgba(255, 165, 2, 0.4);
+}
+
+.toast-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    background: var(--toast-border);
+}
+
+.toast-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.toast-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 4px;
+    color: var(--star-white);
+}
+
+.toast-message {
+    font-size: 13px;
+    color: var(--star-dim);
+    line-height: 1.5;
+}
+
+.toast-close {
+    width: 32px;
+    height: 32px;
+    background: none;
+    border: none;
+    color: var(--star-dim);
+    cursor: pointer;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.toast-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--star-white);
+}
+
+/* ============================================
+   MOBILE RESPONSIVENESS - Full Mobile Support
+   ============================================ */
+
+/* Tablet adjustments */
+@media (max-width: 1200px) {
+    .macro-dashboard {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    
+    .container {
+        padding: 32px 20px;
+    }
+}
+
+/* Mobile breakpoint */
+@media (max-width: 768px) {
+    /* Container */
+    .container {
+        padding: 20px 16px;
+    }
+    
+    /* Header - Stack vertically */
+    header {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+        padding-bottom: 20px;
+        margin-bottom: 32px;
+    }
+    
+    .logo {
+        gap: 12px;
+    }
+    
+    .logo-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 20px;
+    }
+    
+    .logo-text h1 {
+        font-size: 22px;
+    }
+    
+    .logo-text p {
+        font-size: 11px;
+        letter-spacing: 1px;
+    }
+    
+    .mission-date .day {
+        font-size: 28px;
+    }
+    
+    /* Macro Dashboard - Single column */
+    .macro-dashboard {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        margin-bottom: 32px;
+    }
+    
+    .macro-card {
+        padding: 24px 20px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        text-align: left;
+    }
+    
+    .orbital-ring {
+        width: 100px;
+        height: 100px;
+        margin: 0;
+        flex-shrink: 0;
+    }
+    
+    .orbital-value {
+        font-size: 24px;
+    }
+    
+    .orbital-unit {
+        font-size: 10px;
+    }
+    
+    .macro-info {
+        flex: 1;
+    }
+    
+    .macro-label {
+        text-align: left;
+        font-size: 13px;
+    }
+    
+    .macro-detail {
+        text-align: left;
+        font-size: 12px;
+    }
+    
+    /* Meal Section */
+    .meal-section {
+        padding: 20px;
+        border-radius: 20px;
+    }
+    
+    .section-header {
+        margin-bottom: 20px;
+    }
+    
+    .section-title {
+        font-size: 17px;
+    }
+    
+    .add-btn {
+        padding: 10px 16px;
+        font-size: 13px;
+        min-height: var(--touch-min);
+    }
+    
+    /* Meal Grid - Single column */
+    .meals-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    
+    .meal-card {
+        padding: 18px;
+        border-radius: 14px;
+    }
+    
+    .meal-type {
+        font-size: 11px;
+        letter-spacing: 1px;
+    }
+    
+    .meal-name {
+        font-size: 15px;
+    }
+    
+    .meal-calories {
+        font-size: 13px;
+    }
+    
+    .meal-add-icon {
+        width: 36px;
+        height: 36px;
+        top: 16px;
+        right: 16px;
+    }
+    
+    /* Touch-friendly buttons */
+    button, 
+    .add-btn,
+    .meal-card,
+    .macro-card,
+    .modal-close {
+        min-height: var(--touch-min);
+        min-width: var(--touch-min);
+    }
+    
+    /* Modal adjustments */
+    .modal-overlay {
+        padding: 16px;
+        align-items: flex-end;
+    }
+    
+    .modal-content {
+        padding: 24px;
+        border-radius: 20px 20px 24px 24px;
+        max-height: 85vh;
+    }
+    
+    .modal-title {
+        font-size: 20px;
+    }
+    
+    /* Toast adjustments */
+    .toast-container {
+        right: 16px;
+        left: 16px;
+        top: auto;
+        bottom: 100px;
+        transform: none;
+    }
+    
+    .toast {
+        min-width: auto;
+        max-width: none;
+        width: 100%;
+        animation-name: toast-slide-up-mobile;
+    }
+    
+    @keyframes toast-slide-up-mobile {
+        from {
+            opacity: 0;
+            transform: translateY(100%);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .toast.hiding {
+        animation-name: toast-slide-down-mobile;
+    }
+    
+    @keyframes toast-slide-down-mobile {
+        from {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateY(100%);
+        }
+    }
+}
+
+/* Small mobile (iPhone SE, etc) */
+@media (max-width: 375px) {
+    .container {
+        padding: 16px 12px;
+    }
+    
+    .logo-text h1 {
+        font-size: 20px;
+    }
+    
+    .macro-card {
+        padding: 20px 16px;
+    }
+    
+    .orbital-ring {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .orbital-value {
+        font-size: 20px;
+    }
+    
+    .meal-section {
+        padding: 16px;
+    }
+    
+    .section-title {
+        font-size: 15px;
+    }
+    
+    .add-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+}
+
+/* Large screens - Enhancements */
+@media (min-width: 1400px) {
+    .container {
+        max-width: 1600px;
+        padding: 60px 48px;
+    }
+    
+    .macro-dashboard {
+        gap: 32px;
+    }
+    
+    .macro-card {
+        padding: 40px 32px;
+    }
+    
+    .orbital-ring {
+        width: 160px;
+        height: 160px;
+    }
+    
+    .orbital-value {
+        font-size: 36px;
+    }
+    
+    .meals-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+    }
+    
+    .meal-card {
+        padding: 28px;
+    }
+}
+
+/* ============================================
+   ACCESSIBILITY & REDUCED MOTION
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    
+    .skeleton {
+        animation: none;
+        background: rgba(255, 255, 255, 0.05);
+    }
+}
+
+/* Focus states for accessibility */
+button:focus-visible,
+.meal-card:focus-visible,
+.macro-card:focus-visible {
+    outline: 2px solid var(--aurora-cyan);
+    outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .macro-card,
+    .meal-card,
+    .modal-content {
+        border-width: 2px;
+    }
+    
+    .toast {
+        border-width: 2px;
+    }
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+
+.hidden {
+    display: none !important;
+}
+
+.invisible {
+    visibility: hidden;
+}
+
+.no-scroll {
+    overflow: hidden;
+}
+
+.fade-in {
+    animation: fade-up 0.4s var(--ease-out-expo) forwards;
+}
+
+.scale-in {
+    animation: scale-in 0.4s var(--ease-spring) forwards;
+}

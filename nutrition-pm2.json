@@ -1,0 +1,42 @@
+{
+  "apps": [
+    {
+      "name": "nutrition-tracker",
+      "script": "/home/chad/.openclaw/workspace/nutrition-tracker-local/server.js",
+      "cwd": "/home/chad/.openclaw/workspace/nutrition-tracker-local",
+      "instances": 1,
+      "exec_mode": "fork",
+      "autorestart": true,
+      "watch": false,
+      "max_memory_restart": "500M",
+      "env": {
+        "NODE_ENV": "production",
+        "PORT": 3001
+      },
+      "log_file": "/home/chad/.openclaw/logs/nutrition-combined.log",
+      "out_file": "/home/chad/.openclaw/logs/nutrition-out.log",
+      "error_file": "/home/chad/.openclaw/logs/nutrition-error.log",
+      "merge_logs": true,
+      "time": true
+    },
+    {
+      "name": "kanban-server",
+      "script": "/home/chad/.openclaw/workspace/kanban-server/server.js",
+      "cwd": "/home/chad/.openclaw/workspace/kanban-server",
+      "instances": 1,
+      "exec_mode": "fork",
+      "autorestart": true,
+      "watch": false,
+      "max_memory_restart": "500M",
+      "env": {
+        "NODE_ENV": "production",
+        "PORT": 3000
+      },
+      "log_file": "/home/chad/.openclaw/logs/kanban-combined.log",
+      "out_file": "/home/chad/.openclaw/logs/kanban-out.log",
+      "error_file": "/home/chad/.openclaw/logs/kanban-error.log",
+      "merge_logs": true,
+      "time": true
+    }
+  ]
+}

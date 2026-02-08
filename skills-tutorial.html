@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skills.sh Tutorial | Build OpenClaw Skills</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1f2937;
+            --accent: #00d4aa;
+            --accent-glow: rgba(0, 212, 170, 0.2);
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: rgba(255,255,255,0.1);
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+        
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(0, 212, 170, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+        
+        h1 { font-size: 42px; font-weight: 700; margin-bottom: 12px; }
+        
+        .subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+        
+        .step {
+            margin-bottom: 50px;
+            padding-bottom: 50px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .step:last-child { border-bottom: none; }
+        
+        .step-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        
+        .step-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .step-desc {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+        
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        
+        .code-block .comment { color: #8b949e; }
+        .code-block .keyword { color: #ff7b72; }
+        .code-block .string { color: #a5d6ff; }
+        .code-block .function { color: #d2a8ff; }
+        .code-block .property { color: #7ee787; }
+        
+        .file-tree {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+        }
+        
+        .file-tree .folder { color: #f59e0b; }
+        .file-tree .file { color: var(--text-secondary); }
+        .file-tree .indent { margin-left: 24px; }
+        
+        .tip {
+            background: rgba(0, 212, 170, 0.08);
+            border-left: 4px solid var(--accent);
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 20px 0;
+        }
+        
+        .tip-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+        
+        .tip p { color: var(--text-secondary); font-size: 14px; margin: 0; }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: var(--accent);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 212, 170, 0.4);
+        }
+        
+        .checklist {
+            list-style: none;
+            margin: 20px 0;
+        }
+        
+        .checklist li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .checklist li:last-child { border-bottom: none; }
+        
+        .checklist li::before {
+            content: "☐";
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+        
+        .checklist li.checked::before {
+            content: "☑";
+            color: var(--success);
+        }
+        
+        h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 40px 0 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 32px 0 16px;
+            color: var(--accent);
+        }
+        
+        footer {
+            text-align: center;
+            padding-top: 40px;
+            margin-top: 40px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+        
+        .command {
+            display: inline-block;
+            background: #0d1117;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">Tutorial</div>
+            <h1>Skills.sh</h1>
+            <p class="subtitle">Build your first OpenClaw skill in 15 minutes</p>
+        </header>
+
+        <div class="step">
+            <div class="step-header">
+                <div class="step-number">1</div>
+                <div>
+                    <div class="step-title">What is a Skill?</div>
+                    <div class="step-desc">A skill extends OpenClaw with new capabilities</div>
+                </div>
+            </div>
+            
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                Skills are self-contained packages that add new tools, scripts, or capabilities to your OpenClaw agent. 
+                They live in <span class="command">C:\Users\MainUser\.openclaw\skills\</span> and can be written in any language.
+            </p>
+            
+            <div class="file-tree">
+                <div><span class="folder">📁 skills/</span></div>
+                <div class="indent"><span class="folder">📁 my-skill/</span></div>
+                <div class="indent"><span class="indent"><span class="file">📄 SKILL.md</span> ← Required: Instructions for the agent</span></div>
+                <div class="indent"><span class="indent"><span class="file">📄 script.py</span> ← Your code</span></div>
+                <div class="indent"><span class="indent"><span class="file">📄 config.json</span> ← Optional settings</span></div>
+            </div>
+            
+            <div class="tip">
+                <div class="tip-header">💡 Why Skills?</div>
+                <p>Instead of writing the same code repeatedly, package it once as a skill. Then just say "use the backup skill" or "run the deploy skill."</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <div class="step-number">2</div>
+                <div>
+                    <div class="step-title">Create Your Skill Folder</div>
+                    <div class="step-desc">Set up the structure</div>
+                </div>
+            </div>
+            
+            <p style="color: var(--text-secondary); margin-bottom: 16px;">Open PowerShell and create your skill directory:</p>
+            
+            <div class="code-block">
+<span class="comment"># Create skill directory</span>
+mkdir <span class="string">"C:\Users\MainUser\.openclaw\skills\backup-tool"</span>
+cd <span class="string">"C:\Users\MainUser\.openclaw\skills\backup-tool"</span>
+            </div>
+            
+            <div class="tip">
+                <div class="tip-header">🎯 Naming Tips</div>
+                <p>Use kebab-case (backup-tool, not backupTool). Be descriptive: webhook-sender, pdf-merger, aws-deployer.</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <div class="step-number">3</div>
+                <div>
+                    <div class="step-title">Write SKILL.md</div>
+                    <div class="step-desc">The most important file</div>
+                </div>
+            </div>
+            
+            <p style="color: var(--text-secondary); margin-bottom: 16px;">
+                SKILL.md tells the agent how to use your skill. It's the README for AI. Create this file:
+            </p>
+            
+            <div class="code-block">
+<span class="comment"># SKILL.md - Instructions for the agent</span>
+
+<span class="comment">## What This Skill Does</span>
+Creates timestamped backups of any directory by zipping it and saving to a backup folder.
+
+<span class="comment">## When To Use</span>
+- Before making major changes
+- Daily automated backups
+- Before running risky scripts
+
+<span class="comment">## How To Use</span>
+
+<span class="comment">### Basic Backup</span>
+```bash
+python script.py --source "C:\project" --dest "C:\backups"
+```
+
+<span class="comment">### With Custom Name</span>
+```bash
+python script.py --source "C:\project" --dest "C:\backups" --name "pre-release"
+```
+
+<span class="comment">## Parameters</span>
+- <span class="property">--source</span>: Directory to backup (required)
+- <span class="property">--dest</span>: Where to save backup (required)
+- <span class="property">--name</span>: Custom name prefix (optional)
+
+<span class="comment">## Output</span>
+Creates: <span class="property">{dest}\{name}_{timestamp}.zip</span>
+            </div>
+            
+            <div class="tip">
+                <div class="tip-header">✍️ Writing Good SKILL.md</div>
+                <p>Write it like you're explaining to a junior developer. Include examples for common use cases. The agent reads this to understand what to do.</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <div class="step-number">4</div>
+                <div>
+                    <div class="step-title">Write The Script</div>
+                    <div class="step-desc">The actual code</div>
+                </div>
+            </div>
+            
+            <p style="color: var(--text-secondary); margin-bottom: 16px;">Create <span class="command">script.py</span> in your skill folder:</p>
+            
+            <div class="code-block">
+<span class="comment">#!/usr/bin/env python3</span>
+<span class="comment"># backup-tool/script.py</span>
+
+<span class="keyword">import</span> argparse
+<span class="keyword">import</span> shutil
+<span class="keyword">import</span> os
+<span class="keyword">from</span> datetime <span class="keyword">import</span> datetime
+
+<span class="keyword">def</span> <span class="function">create_backup</span>(source, dest, name=<span class="string">"backup"</span>):
+    <span class="comment"># Create timestamp</span>
+    timestamp = datetime.now().strftime(<span class="string">"%Y%m%d_%H%M%S"</span>)
+    filename = <span class="string">f"{name}_{timestamp}.zip"</span>
+    filepath = os.path.join(dest, filename)
+    
+    <span class="comment"># Ensure dest exists</span>
+    os.makedirs(dest, exist_ok=<span class="keyword">True</span>)
+    
+    <span class="comment"># Create zip</span>
+    shutil.make_archive(
+        filepath.replace(<span class="string">'.zip'</span>, <span class="string">''</span>), 
+        <span class="string">'zip'</span>, 
+        source
+    )
+    
+    <span class="keyword">print</span>(<span class="string">f"✓ Backup created: {filepath}"</span>)
+    <span class="keyword">return</span> filepath
+
+<span class="keyword">if</span> __name__ == <span class="string">"__main__"</span>:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(<span class="string">"--source"</span>, required=<span class="keyword">True</span>)
+    parser.add_argument(<span class="string">"--dest"</span>, required=<span class="keyword">True</span>)
+    parser.add_argument(<span class="string">"--name"</span>, default=<span class="string">"backup"</span>)
+    
+    args = parser.parse_args()
+    create_backup(args.source, args.dest, args.name)
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <div class="step-number">5</div>
+                <div>
+                    <div class="step-title">Test Your Skill</div>
+                    <div class="step-desc">Make sure it works</div>
+                </div>
+            </div>
+            
+            <div class="code-block">
+<span class="comment"># Test the skill directly</span>
+python <span class="string">"C:\Users\MainUser\.openclaw\skills\backup-tool\script.py"</span> \
+    --source <span class="string">"C:\test-folder"</span> \
+    --dest <span class="string">"C:\backups"</span> \
+    --name <span class="string">"test"</span>
+            </div>
+            
+            <div class="tip">
+                <div class="tip-header">🐛 Debugging</div>
+                <p>If it fails, run the command manually in PowerShell to see the error. Fix in script.py, then test again.</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <div class="step-number">6</div>
+                <div>
+                    <div class="step-title">Use Your Skill</div>
+                    <div class="step-desc">The agent can now use it</div>
+                </div>
+            </div>
+            
+            <p style="color: var(--text-secondary); margin-bottom: 16px;">Just tell the agent:</p>
+            
+            <div class="code-block" style="background: var(--bg-secondary); border-color: var(--accent);">
+<span class="string">"Use the backup-tool skill to backup C:\project to C:\backups"</span>
+            </div>
+            
+            <p style="color: var(--text-secondary); margin: 16px 0;">The agent will:</p>
+            
+            <ol style="color: var(--text-secondary); margin-left: 24px; line-height: 2;">
+                <li>Read SKILL.md to understand the skill</li>
+                <li>Execute the appropriate command</li>
+                <li>Show you the result</li>
+            </ol>
+        </div>
+
+        <h2>📚 Advanced Topics</h2>
+
+        <h3>Skills with Config Files</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 16px;">Add <span class="command">config.json</span> for user-customizable settings:</p>
+        
+        <div class="code-block">
+{
+  <span class="property">"default_backup_location" </span><span class="string">: "C:\\backups"</span>,
+  <span class="property">"retention_days"</span>: <span class="string">30</span>,
+  <span class="property">"compression_level"</span>: <span class="string">6</span>
+}
+        </div>
+
+        <h3>Node.js Skills</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 16px;">Not just Python — any language works:</p>
+        
+        <div class="code-block">
+<span class="comment">// webhook-sender/index.js</span>
+<span class="keyword">const</span> axios = <span class="function">require</span>(<span class="string">'axios'</span>);
+
+<span class="keyword">async function</span> <span class="function">sendWebhook</span>(url, payload) {
+    <span class="keyword">await</span> axios.post(url, payload);
+    console.log(<span class="string">'✓ Webhook sent'</span>);
+}
+
+<span class="function">sendWebhook</span>(process.argv[2], JSON.<span class="function">parse</span>(process.argv[3]));
+        </div>
+
+        <h3>Multi-File Skills</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 16px;">Complex skills can have multiple files:</p>
+        
+        <div class="file-tree">
+            <div><span class="folder">📁 complex-skill/</span></div>
+            <div class="indent"><span class="file">📄 SKILL.md</span></div>
+            <div class="indent"><span class="folder">📁 src/</span></div>
+            <div class="indent"><span class="indent"><span class="file">📄 main.py</span></div>
+            <div class="indent"><span class="indent"><span class="file">📄 utils.py</span></div>
+            <div class="indent"><span class="indent"><span class="folder">📁 templates/</span></div>
+            <div class="indent"><span class="indent"><span class="indent"><span class="file">📄 base.html</span></div>
+            <div class="indent"><span class="file">📄 requirements.txt</span></div>
+        </div>
+
+        <h2>✅ Skill Checklist</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 16px;">Before considering a skill complete:</p>
+        
+        <ul class="checklist">
+            <li>SKILL.md explains what it does</li>
+            <li>SKILL.md has usage examples</li>
+            <li>Script handles errors gracefully</li>
+            <li>Tested and works manually</li>
+            <li>Agent can run it successfully</li>
+        </ul>
+
+        <h2>🚀 Next Steps</h2>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px;">
+            <div class="card" style="background: var(--bg-secondary); padding: 20px; border-radius: 12px;">
+                <h3 style="margin: 0 0 8px; color: var(--text-primary);">Share Your Skill</h3>
+                <p style="font-size: 14px; color: var(--text-secondary); margin: 0;">Push to GitHub so others can clone it into their skills folder.</p>
+            </div>
+            <div class="card" style="background: var(--bg-secondary); padding: 20px; border-radius: 12px;">
+                <h3 style="margin: 0 0 8px; color: var(--text-primary);">Build More</h3>
+                <p style="font-size: 14px; color: var(--text-secondary); margin: 0;">Every repetitive task is a skill waiting to happen.</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>Skills.sh Tutorial · Built for Chad's Night Ops</p>
+            <p style="margin-top: 8px; font-size: 13px;">Now go build something useful.</p>
+        </footer>
+    </div>
+</body>
+</html>

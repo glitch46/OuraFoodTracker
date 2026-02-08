@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chad's Calorie Confessional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 250px 1fr 320px;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        .header {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 30px 0;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 3em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .date-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .date-nav button {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            color: #667eea;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .date-nav button:hover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+        }
+
+        .date-nav span {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #fff;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        /* Left Sidebar */
+        .left-sidebar {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 30px 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .nav-button {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            color: #e0e0e0;
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            text-align: left;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-button:hover, .nav-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+            transform: translateX(5px);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        /* Circle Graphs Container */
+        .circles-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .oura-circles {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .circle-graph {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .circle-svg {
+            width: 120px;
+            height: 120px;
+        }
+
+        .circle-label {
+            font-size: 0.9em;
+            color: #a0a0a0;
+            text-align: center;
+        }
+
+        .circle-value {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* Nutrition Log */
+        .meal-section {
+            margin-bottom: 25px;
+        }
+
+        .meal-header {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .meal-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .meal-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .meal-item-name {
+            font-weight: 500;
+            color: #e0e0e0;
+        }
+
+        .meal-item-macros {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9em;
+            color: #a0a0a0;
+        }
+
+        .empty-meal {
+            color: #666;
+            font-style: italic;
+            padding: 10px;
+        }
+
+        /* Activity Stats */
+        .activity-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .activity-stat {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .activity-stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .activity-stat-label {
+            font-size: 0.9em;
+            color: #a0a0a0;
+        }
+
+        .workout-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .workout-item {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Right Sidebar */
+        .right-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sidebar-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-card-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        /* Hydration Tracker */
+        .hydration-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .water-drops {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .water-drop {
+            width: 40px;
+            height: 50px;
+            background: rgba(102, 126, 234, 0.2);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .water-drop.filled {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+        }
+
+        .hydration-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .hydration-btn {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            color: #667eea;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .hydration-btn:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .hydration-count {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #fff;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        /* Quick Add History */
+        .quick-add-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .quick-add-item {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .quick-add-item:hover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: #667eea;
+        }
+
+        /* Weight Log */
+        .weight-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .weight-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .weight-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .weight-submit:hover {
+            transform: scale(1.05);
+        }
+
+        .weight-history {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .weight-entry {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+        }
+
+        .weight-value {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .weight-date {
+            color: #a0a0a0;
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #a0a0a0;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(102, 126, 234, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Chad's Calorie Confessional</h1>
+            <div class="date-nav">
+                <button onclick="changeDate(-1)">← Previous</button>
+                <span id="currentDate">Loading...</span>
+                <button onclick="changeDate(1)">Next →</button>
+            </div>
+        </div>
+
+        <!-- Left Sidebar -->
+        <div class="left-sidebar">
+            <div class="nav-buttons">
+                <button class="nav-button active" onclick="showSection('nutrition')">
+                    🍽 Nutrition Log
+                </button>
+                <button class="nav-button" onclick="showSection('dashboard')">
+                    📊 Dashboard
+                </button>
+                <button class="nav-button" onclick="showSection('suggestions')">
+                    💭 Suggestions
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Circle Graphs Card -->
+            <div class="card">
+                <div class="card-title">Daily Overview</div>
+                <div class="circles-container">
+                    <div class="circle-graph">
+                        <svg class="circle-svg" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(102, 126, 234, 0.2)" stroke-width="10"/>
+                            <circle id="calories-circle" cx="60" cy="60" r="50" fill="none" stroke="url(#gradient1)" stroke-width="10"
+                                stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" stroke-linecap="round"/>
+                            <text x="60" y="55" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold" id="calories-value">0</text>
+                            <text x="60" y="72" text-anchor="middle" fill="#a0a0a0" font-size="12" id="calories-target">/ 3100</text>
+                            <defs>
+                                <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="circle-label">Calories</div>
+                    </div>
+
+                    <div class="circle-graph">
+                        <svg class="circle-svg" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(102, 126, 234, 0.2)" stroke-width="10"/>
+                            <circle id="protein-circle" cx="60" cy="60" r="50" fill="none" stroke="#f093fb" stroke-width="10"
+                                stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" stroke-linecap="round"/>
+                            <text x="60" y="55" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold" id="protein-value">0</text>
+                            <text x="60" y="72" text-anchor="middle" fill="#a0a0a0" font-size="12" id="protein-target">/ 190g</text>
+                        </svg>
+                        <div class="circle-label">Protein</div>
+                    </div>
+
+                    <div class="circle-graph">
+                        <svg class="circle-svg" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(102, 126, 234, 0.2)" stroke-width="10"/>
+                            <circle id="carbs-circle" cx="60" cy="60" r="50" fill="none" stroke="#4facfe" stroke-width="10"
+                                stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" stroke-linecap="round"/>
+                            <text x="60" y="55" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold" id="carbs-value">0</text>
+                            <text x="60" y="72" text-anchor="middle" fill="#a0a0a0" font-size="12" id="carbs-target">/ 330g</text>
+                        </svg>
+                        <div class="circle-label">Carbs</div>
+                    </div>
+
+                    <div class="circle-graph">
+                        <svg class="circle-svg" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(102, 126, 234, 0.2)" stroke-width="10"/>
+                            <circle id="fat-circle" cx="60" cy="60" r="50" fill="none" stroke="#fa709a" stroke-width="10"
+                                stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" stroke-linecap="round"/>
+                            <text x="60" y="55" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold" id="fat-value">0</text>
+                            <text x="60" y="72" text-anchor="middle" fill="#a0a0a0" font-size="12" id="fat-target">/ 95g</text>
+                        </svg>
+                        <div class="circle-label">Fat</div>
+                    </div>
+                </div>
+
+                <div class="oura-circles">
+                    <div class="circle-graph">
+                        <svg class="circle-svg" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(102, 126, 234, 0.2)" stroke-width="10"/>
+                            <circle id="readiness-circle" cx="60" cy="60" r="50" fill="none" stroke="#43e97b" stroke-width="10"
+                                stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" stroke-linecap="round"/>
+                            <text x="60" y="60" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold" id="readiness-value">--</text>
+                        </svg>
+                        <div class="circle-label">Readiness Score</div>
+                    </div>
+
+                    <div class="circle-graph">
+                        <svg class="circle-svg" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(102, 126, 234, 0.2)" stroke-width="10"/>
+                            <circle id="sleep-circle" cx="60" cy="60" r="50" fill="none" stroke="#38f9d7" stroke-width="10"
+                                stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" stroke-linecap="round"/>
+                            <text x="60" y="60" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold" id="sleep-value">--</text>
+                        </svg>
+                        <div class="circle-label">Sleep Score</div>
+                    </div>
+
+                    <div class="circle-graph">
+                        <svg class="circle-svg" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(102, 126, 234, 0.2)" stroke-width="10"/>
+                            <circle id="activity-circle" cx="60" cy="60" r="50" fill="none" stroke="#fe5196" stroke-width="10"
+                                stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" stroke-linecap="round"/>
+                            <text x="60" y="60" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold" id="activity-value">--</text>
+                        </svg>
+                        <div class="circle-label">Activity Score</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nutrition Log Card -->
+            <div class="card">
+                <div class="card-title">Nutrition Log</div>
+                <div id="nutrition-log">
+                    <div class="meal-section">
+                        <div class="meal-header">Breakfast</div>
+                        <div class="meal-items" id="breakfast-items">
+                            <div class="empty-meal">No items logged</div>
+                        </div>
+                    </div>
+
+                    <div class="meal-section">
+                        <div class="meal-header">Lunch</div>
+                        <div class="meal-items" id="lunch-items">
+                            <div class="empty-meal">No items logged</div>
+                        </div>
+                    </div>
+
+                    <div class="meal-section">
+                        <div class="meal-header">Dinner</div>
+                        <div class="meal-items" id="dinner-items">
+                            <div class="empty-meal">No items logged</div>
+                        </div>
+                    </div>
+
+                    <div class="meal-section">
+                        <div class="meal-header">Snacks</div>
+                        <div class="meal-items" id="snacks-items">
+                            <div class="empty-meal">No items logged</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity History Card -->
+            <div class="card">
+                <div class="card-title">Activity History</div>
+                <div class="activity-grid">
+                    <div class="activity-stat">
+                        <div class="activity-stat-value" id="steps-value">0</div>
+                        <div class="activity-stat-label">Steps</div>
+                    </div>
+                    <div class="activity-stat">
+                        <div class="activity-stat-value" id="calories-burned-value">0</div>
+                        <div class="activity-stat-label">Calories Burned</div>
+                    </div>
+                    <div class="activity-stat">
+                        <div class="activity-stat-value" id="distance-value">0</div>
+                        <div class="activity-stat-label">Miles</div>
+                    </div>
+                    <div class="activity-stat">
+                        <div class="activity-stat-value" id="workouts-count">0</div>
+                        <div class="activity-stat-label">Workouts</div>
+                    </div>
+                </div>
+                <div class="workout-list" id="workout-list"></div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="right-sidebar">
+            <!-- Hydration Tracker -->
+            <div class="sidebar-card">
+                <div class="sidebar-card-title">Hydration Tracker</div>
+                <div class="hydration-container">
+                    <div class="water-drops">
+                        <div class="water-drop" data-index="0"></div>
+                        <div class="water-drop" data-index="1"></div>
+                        <div class="water-drop" data-index="2"></div>
+                        <div class="water-drop" data-index="3"></div>
+                        <div class="water-drop" data-index="4"></div>
+                        <div class="water-drop" data-index="5"></div>
+                        <div class="water-drop" data-index="6"></div>
+                        <div class="water-drop" data-index="7"></div>
+                    </div>
+                    <div class="hydration-controls">
+                        <button class="hydration-btn" onclick="adjustHydration(-1)">−</button>
+                        <div class="hydration-count"><span id="hydration-count">0</span> / 8</div>
+                        <button class="hydration-btn" onclick="adjustHydration(1)">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Add from History -->
+            <div class="sidebar-card">
+                <div class="sidebar-card-title">Quick Add from History</div>
+                <div class="quick-add-list" id="quick-add-list">
+                    <div class="loading">Loading recent items...</div>
+                </div>
+            </div>
+
+            <!-- Weight Log -->
+            <div class="sidebar-card">
+                <div class="sidebar-card-title">Weight Log</div>
+                <div class="weight-input-group">
+                    <input type="number" class="weight-input" id="weight-input" placeholder="Weight (lbs)" step="0.1">
+                    <button class="weight-submit" onclick="logWeight()">Log</button>
+                </div>
+                <div class="weight-history" id="weight-history">
+                    <div class="loading">Loading weight history...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://18.119.124.193:3001/api/v1';
+        const AUTH_TOKEN = '9c718623d92a4d25811f9630fafd06a782951882d6085a7d2c502343db3e566e';
+        
+        let currentDate = new Date();
+        let hydrationCount = 0;
+        let weightHistory = [];
+        let recentFoods = [];
+
+        const TARGETS = {
+            calories: 3100,
+            protein: 190,
+            carbs: 330,
+            fat: 95
+        };
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDisplayDate(date) {
+            return date.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        }
+
+        function changeDate(days) {
+            currentDate.setDate(currentDate.getDate() + days);
+            loadData();
+        }
+
+        function updateCircle(circleId, value, target = 100) {
+            const circle = document.getElementById(circleId);
+            const circumference = 314;
+            const percentage = Math.min((value / target) * 100, 100);
+            const offset = circumference - (circumference * percentage) / 100;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        async function loadData() {
+            const dateStr = formatDate(currentDate);
+            document.getElementById('currentDate').textContent = formatDisplayDate(currentDate);
+
+            try {
+                // Load nutrition data
+                const nutritionRes = await fetch(`${API_BASE}/entries/${dateStr}`, {
+                    headers: { 'Authorization': `Bearer ${AUTH_TOKEN}` }
+                });
+                const nutritionData = await nutritionRes.json();
+                
+                // Update macro circles
+                const totals = nutritionData.entries.reduce((acc, entry) => {
+                    acc.calories += entry.calories || 0;
+                    acc.protein += entry.protein || 0;
+                    acc.carbs += entry.carbs || 0;
+                    acc.fat += entry.fat || 0;
+                    return acc;
+                }, { calories: 0, protein: 0, carbs: 0, fat: 0 });
+
+                document.getElementById('calories-value').textContent = Math.round(totals.calories);
+                document.getElementById('protein-value').textContent = Math.round(totals.protein);
+                document.getElementById('carbs-value').textContent = Math.round(totals.carbs);
+                document.getElementById('fat-value').textContent = Math.round(totals.fat);
+
+                updateCircle('calories-circle', totals.calories, TARGETS.calories);
+                updateCircle('protein-circle', totals.protein, TARGETS.protein);
+                updateCircle('carbs-circle', totals.carbs, TARGETS.carbs);
+                updateCircle('fat-circle', totals.fat, TARGETS.fat);
+
+                // Update nutrition log by meal type
+                updateMealSection('breakfast', nutritionData.entries.filter(e => e.meal_type === 'breakfast'));
+                updateMealSection('lunch', nutritionData.entries.filter(e => e.meal_type === 'lunch'));
+                updateMealSection('dinner', nutritionData.entries.filter(e => e.meal_type === 'dinner'));
+                updateMealSection('snacks', nutritionData.entries.filter(e => e.meal_type === 'snack'));
+
+                // Load Oura data
+                const ouraRes = await fetch(`${API_BASE}/oura/${dateStr}`, {
+                    headers: { 'Authorization': `Bearer ${AUTH_TOKEN}` }
+                });
+                const ouraData = await ouraRes.json();
+
+                if (ouraData.readiness_score) {
+                    document.getElementById('readiness-value').textContent = ouraData.readiness_score;
+                    updateCircle('readiness-circle', ouraData.readiness_score, 100);
+                }
+                if (ouraData.sleep_score) {
+                    document.getElementById('sleep-value').textContent = ouraData.sleep_score;
+                    updateCircle('sleep-circle', ouraData.sleep_score, 100);
+                }
+                if (ouraData.activity_score) {
+                    document.getElementById('activity-value').textContent = ouraData.activity_score;
+                    updateCircle('activity-circle', ouraData.activity_score, 100);
+                }
+
+                // Activity stats
+                if (ouraData.steps) {
+                    document.getElementById('steps-value').textContent = ouraData.steps.toLocaleString();
+                    const miles = (ouraData.steps * 0.0004).toFixed(1);
+                    document.getElementById('distance-value').textContent = miles;
+                }
+
+                // Load workouts
+                const workoutsRes = await fetch(`${API_BASE}/oura/${dateStr}/workouts`, {
+                    headers: { 'Authorization': `Bearer ${AUTH_TOKEN}` }
+                });
+                const workoutsData = await workoutsRes.json();
+                
+                if (workoutsData.workouts && workoutsData.workouts.length > 0) {
+                    document.getElementById('workouts-count').textContent = workoutsData.workouts.length;
+                    const workoutList = document.getElementById('workout-list');
+                    workoutList.innerHTML = workoutsData.workouts.map(w => `
+                        <div class="workout-item">
+                            <span>${w.activity || 'Workout'}</span>
+                            <span>${w.calories || 0} cal • ${Math.round((w.duration || 0) / 60)} min</span>
+                        </div>
+                    `).join('');
+                } else {
+                    document.getElementById('workouts-count').textContent = '0';
+                    document.getElementById('workout-list').innerHTML = '';
+                }
+
+                // Calculate total calories burned (including workouts)
+                let totalBurned = 0;
+                if (workoutsData.workouts) {
+                    totalBurned = workoutsData.workouts.reduce((sum, w) => sum + (w.calories || 0), 0);
+                }
+                document.getElementById('calories-burned-value').textContent = totalBurned;
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+
+            loadHydration();
+        }
+
+        function updateMealSection(mealType, entries) {
+            const container = document.getElementById(`${mealType}-items`);
+            
+            if (entries.length === 0) {
+                container.innerHTML = '<div class="empty-meal">No items logged</div>';
+                return;
+            }
+
+            container.innerHTML = entries.map(entry => `
+                <div class="meal-item">
+                    <div class="meal-item-name">${entry.food_name || entry.description}</div>
+                    <div class="meal-item-macros">
+                        <span>${Math.round(entry.calories || 0)} cal</span>
+                        <span>${Math.round(entry.protein || 0)}g P</span>
+                        <span>${Math.round(entry.carbs || 0)}g C</span>
+                        <span>${Math.round(entry.fat || 0)}g F</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function adjustHydration(delta) {
+            hydrationCount = Math.max(0, Math.min(8, hydrationCount + delta));
+            updateHydrationDisplay();
+            saveHydration();
+        }
+
+        function updateHydrationDisplay() {
+            document.getElementById('hydration-count').textContent = hydrationCount;
+            const drops = document.querySelectorAll('.water-drop');
+            drops.forEach((drop, index) => {
+                if (index < hydrationCount) {
+                    drop.classList.add('filled');
+                } else {
+                    drop.classList.remove('filled');
+                }
+            });
+        }
+
+        function loadHydration() {
+            const dateStr = formatDate(currentDate);
+            const stored = localStorage.getItem(`hydration_${dateStr}`);
+            hydrationCount = stored ? parseInt(stored) : 0;
+            updateHydrationDisplay();
+        }
+
+        function saveHydration() {
+            const dateStr = formatDate(currentDate);
+            localStorage.setItem(`hydration_${dateStr}`, hydrationCount.toString());
+        }
+
+        async function logWeight() {
+            const input = document.getElementById('weight-input');
+            const weight = parseFloat(input.value);
+            
+            if (!weight || weight <= 0) {
+                alert('Please enter a valid weight');
+                return;
+            }
+
+            const dateStr = formatDate(currentDate);
+            const entry = {
+                date: dateStr,
+                weight: weight,
+                timestamp: new Date().toISOString()
+            };
+
+            // Save to localStorage
+            const key = 'weight_history';
+            const history = JSON.parse(localStorage.getItem(key) || '[]');
+            history.unshift(entry);
+            localStorage.setItem(key, JSON.stringify(history.slice(0, 50))); // Keep last 50
+
+            input.value = '';
+            loadWeightHistory();
+        }
+
+        function loadWeightHistory() {
+            const history = JSON.parse(localStorage.getItem('weight_history') || '[]');
+            const container = document.getElementById('weight-history');
+            
+            if (history.length === 0) {
+                container.innerHTML = '<div class="loading">No weight entries yet</div>';
+                return;
+            }
+
+            container.innerHTML = history.slice(0, 10).map(entry => `
+                <div class="weight-entry">
+                    <span class="weight-value">${entry.weight} lbs</span>
+                    <span class="weight-date">${new Date(entry.date).toLocaleDateString()}</span>
+                </div>
+            `).join('');
+        }
+
+        function showSection(section) {
+            // Update active nav button
+            document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // For now, just show an alert (you can expand this later)
+            if (section === 'suggestions') {
+                alert('Suggestions feature coming soon!');
+            } else if (section === 'dashboard') {
+                alert('Already on dashboard view!');
+            }
+        }
+
+        // Load initial data
+        loadData();
+        loadWeightHistory();
+    </script>
+</body>
+</html>

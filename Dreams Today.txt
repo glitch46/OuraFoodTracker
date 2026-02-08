@@ -1,0 +1,14 @@
+I will learn everything that their is to know about AI, AI agents, and development using AI tools. 
+
+Ideas : 
+
+1.) Productivity app that "gamifys" development. Allows users to unlock achievements based on recorded achievements (pip/npm installs, launching a gateway from terminal, using CLI interface, pushing a committ to Github, etc)
+
+Backup Moltroad 
+
+
+Bot token : 8343085161:AAH9AuUTN-Mwx5EyztyfWQGtAmbrzmSy89I
+
+VENICE-INFERENCE-KEY-cCy_EkRbL5q6MD5OrSqb5J4qJu3XK52QfOJygxPzgT
+
+

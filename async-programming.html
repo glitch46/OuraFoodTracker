@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Async Programming for AI Agents</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1f2937;
+            --accent: #00d4aa;
+            --accent-dim: rgba(0, 212, 170, 0.1);
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: rgba(255,255,255,0.1);
+            --code-bg: #0d1117;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+        
+        .container { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+        
+        header {
+            text-align: center;
+            padding: 60px 0 40px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 50px;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: var(--accent-dim);
+            border: 1px solid var(--accent);
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+        
+        h1 { font-size: 48px; font-weight: 700; margin-bottom: 16px; }
+        .subtitle { font-size: 20px; color: var(--text-secondary); max-width: 600px; margin: 0 auto; }
+        
+        h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 60px 0 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        h3 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 40px 0 16px;
+            color: var(--accent);
+        }
+        
+        p { margin-bottom: 16px; color: var(--text-secondary); }
+        
+        .code-block {
+            background: var(--code-bg);
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        
+        .code-block .comment { color: #8b949e; }
+        .code-block .keyword { color: #ff7b72; }
+        .code-block .string { color: #a5d6ff; }
+        .code-block .function { color: #d2a8ff; }
+        .code-block .number { color: #79c0ff; }
+        
+        .concept-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+        
+        .concept-box h4 {
+            margin-top: 0;
+            color: var(--accent);
+        }
+        
+        .visual {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px;
+            margin: 24px 0;
+            text-align: center;
+        }
+        
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border);
+            z-index: 0;
+        }
+        
+        .timeline-step {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            font-size: 20px;
+        }
+        
+        .timeline-step.active {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+        
+        .tip {
+            background: linear-gradient(135deg, rgba(0,212,170,0.1), rgba(0,212,170,0.05));
+            border-left: 4px solid var(--accent);
+            padding: 20px 24px;
+            border-radius: 0 12px 12px 0;
+            margin: 24px 0;
+        }
+        
+        .tip-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+        
+        .warning {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid #ef4444;
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 20px 0;
+        }
+        
+        .warning strong { color: #ef4444; }
+        
+        ul, ol {
+            margin: 16px 0;
+            padding-left: 24px;
+        }
+        
+        li {
+            margin: 8px 0;
+            color: var(--text-secondary);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 60px 0 40px;
+            margin-top: 60px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">Tutorial 5 of 10</div>
+            <h1>Async Programming for AI Agents</h1>
+            <p class="subtitle">Master concurrent execution, promises, and building responsive AI applications</p>
+        </header>
+
+        <section>
+            <h2>🎯 Why Async Matters for AI</h2>
+            <ul>
+                <li><strong>LLM calls are slow:</strong> 1-30 seconds per request</li>
+                <li><strong>Don't block:</strong> Handle other tasks while waiting</li>
+                <li><strong>Parallel agents:</strong> Run multiple AI tasks simultaneously</li>
+                <li><strong>Real-time UX:</strong> Stream responses as they arrive</li>
+                <li><strong>Efficiency:</strong> I/O waiting doesn't waste CPU</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>🔄 The Event Loop</h2>
+            
+            <p>JavaScript is single-threaded but handles async operations via the <strong>event loop</strong>:</p>
+            
+            <div class="visual">
+                <div style="font-size: 20px; margin-bottom: 24px;">Event Loop Flow</div>
+                <div class="timeline">
+                    <div class="timeline-step active">1</div>
+                    <div class="timeline-step">2</div>
+                    <div class="timeline-step">3</div>
+                    <div class="timeline-step">4</div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted);">
+                    <span>Call Stack</span>
+                    <span>Web APIs</span>
+                    <span>Callback Queue</span>
+                    <span>Execute</span>
+                </div>
+            </div>
+            
+            <div class="code-block">
+<span class="comment">// How the event loop handles async</span>
+console.log(<span class="string">"1. Start"</span>);           <span class="comment">// Sync: runs immediately</span>
+
+setTimeout(() => {           <span class="comment">// Async: goes to Web API</span>
+    console.log(<span class="string">"4. Timeout"</span>);
+}, 0);
+
+Promise.resolve().then(() => {  <span class="comment">// Microtask: runs before timeout</span>
+    console.log(<span class="string">"3. Promise"</span>);
+});
+
+console.log(<span class="string">"2. End"</span>);             <span class="comment">// Sync: runs immediately</span>
+
+<span class="comment">// Output: 1, 2, 3, 4</span>
+            </div>
+            
+            <div class="tip">
+                <div class="tip-header">🧠 Key Insight</div>
+                <p>Promises (microtasks) run before setTimeout (macrotasks). This matters when orchestrating agent responses.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>⚡ Promises & Async/Await</h2>
+            
+            <h3>Promise Basics</h3>
+            
+            <div class="code-block">
+<span class="comment">// Creating a Promise</span>
+<span class="keyword">const</span> llmCall = <span class="keyword">new</span> <span class="function">Promise</span>((resolve, reject) => {
+    <span class="function">callOpenAI</span>(prompt, (error, result) => {
+        <span class="keyword">if</span> (error) <span class="function">reject</span>(error);
+        <span class="keyword">else</span> <span class="function">resolve</span>(result);
+    });
+});
+
+<span class="comment">// Consuming a Promise</span>
+llmCall
+    .then(result => console.log(result))
+    .catch(error => console.error(error));
+            </div>
+            
+            <h3>Async/Await (Cleaner Syntax)</h3>
+            
+            <div class="code-block">
+<span class="comment">// Async function</span>
+<span class="keyword">async function</span> <span class="function">askAgent</span>(question) {
+    <span class="keyword">try</span> {
+        <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">callLLM</span>(question);
+        <span class="keyword">return</span> response;
+    } <span class="keyword">catch</span> (error) {
+        console.error(<span class="string">"Agent failed:"</span>, error);
+        <span class="keyword">throw</span> error;
+    }
+}
+
+<span class="comment">// Using async/await</span>
+<span class="keyword">const</span> answer = <span class="keyword">await</span> <span class="function">askAgent</span>(<span class="string">"What is the capital of France?"</span>);
+            </div>
+            
+            <div class="concept-box">
+                <h4>🔑 Rules of Async/Await</h4>
+                <ul>
+                    <li><code>async</code> functions always return a Promise</li>
+                    <li><code>await</code> pauses execution until Promise resolves</li>
+                    <li>Can only use <code>await</code> inside <code>async</code> functions</li>
+                    <li>Use try/catch for error handling</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>🚀 Concurrent Execution</h2>
+            
+            <p>Run multiple AI agents in parallel with <code>Promise.all()</code>:</p>
+            
+            <div class="code-block">
+<span class="comment">// Sequential (slow): 3s + 3s + 3s = 9s</span>
+<span class="keyword">const</span> r1 = <span class="keyword">await</span> <span class="function">agent1</span>(task);
+<span class="keyword">const</span> r2 = <span class="keyword">await</span> <span class="function">agent2</span>(task);
+<span class="keyword">const</span> r3 = <span class="keyword">await</span> <span class="function">agent3</span>(task);
+
+<span class="comment">// Parallel (fast): 3s total</span>
+<span class="keyword">const</span> [r1, r2, r3] = <span class="keyword">await</span> Promise.<span class="function">all</span>([
+    <span class="function">agent1</span>(task),
+    <span class="function">agent2</span>(task),
+    <span class="function">agent3</span>(task)
+]);
+            </div>
+            
+            <h3>Promise.allSettled (Never Fails)</h3>
+            
+            <div class="code-block">
+<span class="comment">// Promise.all fails if ANY agent fails</span>
+<span class="comment">// Promise.allSettled waits for ALL, returns status</span>
+
+<span class="keyword">const</span> results = <span class="keyword">await</span> Promise.<span class="function">allSettled</span>([
+    <span class="function">researchAgent</span>(topic),
+    <span class="function">analysisAgent</span>(topic),
+    <span class="function">writingAgent</span>(topic)
+]);
+
+results.forEach((result, i) => {
+    <span class="keyword">if</span> (result.status === <span class="string">"fulfilled"</span>) {
+        console.log(<span class="string">`Agent ${i} succeeded:`</span>, result.value);
+    } <span class="keyword">else</span> {
+        console.error(<span class="string">`Agent ${i} failed:`</span>, result.reason);
+    }
+});
+            </div>
+            
+            <div class="concept-box">
+                <h4>⚖️ Promise Methods Comparison</h4>
+                <table style="width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px;">
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 12px;"><code>Promise.all</code></td>
+                        <td style="padding: 12px;">All must succeed. Fails fast on first error.</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 12px;"><code>Promise.allSettled</code></td>
+                        <td style="padding: 12px;">Waits for all. Never rejects.</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 12px;"><code>Promise.race</code></td>
+                        <td style="padding: 12px;">Returns first to complete (success or fail).</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 12px;"><code>Promise.any</code></td>
+                        <td style="padding: 12px;">Returns first success. Fails if all fail.</td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2>📡 Streaming Responses</h2>
+            
+            <p>Don't make users wait — stream LLM tokens as they arrive:</p>
+            
+            <div class="code-block">
+<span class="comment">// Server-Sent Events (SSE) streaming</span>
+<span class="keyword">async function</span>* <span class="function">streamLLM</span>(prompt) {
+    <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'/api/chat'</span>, {
+        method: <span class="string">'POST'</span>,
+        headers: { <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span> },
+        body: JSON.stringify({ prompt, stream: <span class="keyword">true</span> })
+    });
+    
+    <span class="keyword">const</span> reader = response.body.getReader();
+    
+    <span class="keyword">while</span> (<span class="keyword">true</span>) {
+        <span class="keyword">const</span> { done, value } = <span class="keyword">await</span> reader.read();
+        <span class="keyword">if</span> (done) <span class="keyword">break</span>;
+        <span class="keyword">yield</span> <span class="keyword">new</span> <span class="function">TextDecoder</span>().decode(value);
+    }
+}
+
+<span class="comment">// Client: display tokens as they arrive</span>
+<span class="keyword">for</span> <span class="keyword">await</span> (<span class="keyword">const</span> token <span class="keyword">of</span> <span class="function">streamLLM</span>(<span class="string">"Tell me a story"</span>)) {
+    displayArea.textContent += token;
+}
+            </div>
+            
+            <div class="visual">
+                <div style="font-size: 20px; margin-bottom: 20px;">Streaming UX</div>
+                <div style="background: var(--bg-card); padding: 20px; border-radius: 8px; text-align: left; font-family: monospace;">
+                    <div style="color: var(--text-muted);">User: Tell me about AI</div>
+                    <br>
+                    <div style="color: var(--accent);">AI: Artificial</div>
+                    <div style="color: var(--accent);">AI: Artificial intelligence</div>
+                    <div style="color: var(--accent);">AI: Artificial intelligence is...</div>
+                    <div style="color: var(--accent);">AI: Artificial intelligence is a branch...</div>
+                </div>
+                <div style="margin-top: 16px; color: var(--text-muted);">Tokens appear in real-time, not after 10s wait</div>
+            </div>
+        </section>
+
+        <section>
+            <h2>🎛️ Rate Limiting & Concurrency Control</h2>
+            
+            <p>APIs have limits. Control how many requests run simultaneously:</p>
+            
+            <div class="code-block">
+<span class="comment">// P-queue: Limit concurrent API calls</span>
+<span class="keyword">import</span> PQueue <span class="keyword">from</span> <span class="string">'p-queue'</span>;
+
+<span class="keyword">const</span> queue = <span class="keyword">new</span> <span class="function">PQueue</span>({ concurrency: 5 }); <span class="comment">// Max 5 at once</span>
+
+<span class="keyword">const</span> tasks = prompts.map(prompt => 
+    queue.add(() => <span class="function">callLLM</span>(prompt))
+);
+
+<span class="keyword">const</span> results = <span class="keyword">await</span> Promise.<span class="function">all</span>(tasks);
+            </div>
+            
+            <div class="code-block">
+<span class="comment">// Retry with exponential backoff</span>
+<span class="keyword">async function</span> <span class="function">callWithRetry</span>(fn, maxRetries = 3) {
+    <span class="keyword">for</span> (<span class="keyword">let</span> i = 0; i < maxRetries; i++) {
+        <span class="keyword">try</span> {
+            <span class="keyword">return</span> <span class="keyword">await</span> <span class="function">fn</span>();
+        } <span class="keyword">catch</span> (error) {
+            <span class="keyword">if</span> (i === maxRetries - 1) <span class="keyword">throw</span> error;
+            <span class="keyword">const</span> delay = Math.<span class="function">pow</span>(2, i) * 1000; <span class="comment">// 1s, 2s, 4s</span>
+            <span class="keyword">await</span> <span class="keyword">new</span> <span class="function">Promise</span>(r => setTimeout(r, delay));
+        }
+    }
+}
+
+<span class="comment">// Usage</span>
+<span class="keyword">const</span> result = <span class="keyword">await</span> <span class="function">callWithRetry</span>(() => <span class="function">callLLM</span>(prompt));
+            </div>
+        </section>
+
+        <section>
+            <h2>🧩 Complete Agent Example</h2>
+            
+            <div class="code-block">
+<span class="comment">// Multi-agent orchestrator with async patterns</span>
+<span class="keyword">class</span> <span class="function">AgentOrchestrator</span> {
+    <span class="function">constructor</span>() {
+        <span class="keyword">this</span>.queue = <span class="keyword">new</span> <span class="function">PQueue</span>({ concurrency: 3 });
+        <span class="keyword">this</span>.agents = {
+            research: <span class="keyword">new</span> <span class="function">ResearchAgent</span>(),
+            writer: <span class="keyword">new</span> <span class="function">WriterAgent</span>(),
+            reviewer: <span class="keyword">new</span> <span class="function">ReviewerAgent</span>()
+        };
+    }
+    
+    <span class="keyword">async</span> <span class="function">execute</span>(task) {
+        <span class="comment">// Step 1: Research (with retry)</span>
+        <span class="keyword">const</span> research = <span class="keyword">await</span> <span class="keyword">this</span>.queue.add(
+            () => <span class="function">callWithRetry</span>(() => <span class="keyword">this</span>.agents.research.run(task))
+        );
+        
+        <span class="comment">// Step 2: Write & Review in parallel</span>
+        <span class="keyword">const</span> [draft, _] = <span class="keyword">await</span> Promise.<span class="function">all</span>([
+            <span class="keyword">this</span>.queue.add(() => <span class="keyword">this</span>.agents.writer.run(research)),
+            <span class="keyword">this</span>.<span class="function">notifyUser</span>(<span class="string">"Research complete, writing..."</span>)
+        ]);
+        
+        <span class="comment">// Step 3: Review</span>
+        <span class="keyword">const</span> review = <span class="keyword">await</span> <span class="keyword">this</span>.agents.reviewer.run(draft);
+        
+        <span class="keyword">return</span> { draft, review };
+    }
+    
+    <span class="keyword">async</span>* <span class="function">streamExecute</span>(task) {
+        <span class="keyword">yield</span> { status: <span class="string">"started"</span>, message: <span class="string">"Beginning research..."</span> };
+        
+        <span class="keyword">const</span> research = <span class="keyword">await</span> <span class="keyword">this</span>.agents.research.run(task);
+        <span class="keyword">yield</span> { status: <span class="string">"research_complete"</span>, data: research };
+        
+        <span class="keyword">const</span> draft = <span class="keyword">await</span> <span class="keyword">this</span>.agents.writer.run(research);
+        <span class="keyword">yield</span> { status: <span class="string">"draft_complete"</span>, data: draft };
+        
+        <span class="keyword">const</span> review = <span class="keyword">await</span> <span class="keyword">this</span>.agents.reviewer.run(draft);
+        <span class="keyword">yield</span> { status: <span class="string">"complete"</span>, data: { draft, review } };
+    }
+}
+            </div>
+        </section>
+
+        <section>
+            <h2>🎓 Summary</h2>
+            
+            <div class="concept-box">
+                <h4>🔑 Async Patterns for AI Agents</h4>
+                <ol>
+                    <li><strong>Event Loop:</strong> Understand how async code executes</li>
+                    <li><strong>Async/Await:</strong> Clean syntax for async operations</li>
+                    <li><strong>Promise.all:</strong> Run agents in parallel</li>
+                    <li><strong>allSettled:</strong> Handle partial failures gracefully</li>
+                    <li><strong>Streaming:</strong> Show progress instead of waiting</li>
+                    <li><strong>Concurrency Control:</strong> Respect API limits</li>
+                    <li><strong>Retry Logic:</strong> Handle transient failures</li>
+                </ol>
+            </div>
+        </section>
+
+        <footer>
+            <p>Async Programming for AI Agents · Chad's AI Learning Journey</p>
+            <p style="margin-top: 8px; font-size: 14px;">Part of the AI Agent Learning Series</p>
+        </footer>
+    </div>
+</body>
+</html>

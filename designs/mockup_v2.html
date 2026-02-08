@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chad's Calorie Confessional — Mockup v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1a1a2e;
+  --card: #21243a;
+  --card-2: #1f2235;
+  --text: #ffffff;
+  --muted: #b8bccb;
+  --muted-2: #9aa1b7;
+  --accent: #00b7ff;
+  --blue: #00b7ff;
+  --green: #21d07a;
+  --orange: #f07b5e;
+  --purple: #a96bff;
+  --pink: #ff5fc9;
+  --cyan: #3de0ff;
+  --radius: 18px;
+  --pad: 20px;
+  --gap: 24px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: radial-gradient(ellipse at 25% 5%, rgba(0,183,255,0.12), transparent 45%),
+              radial-gradient(ellipse at 85% 90%, rgba(75,125,255,0.10), transparent 45%),
+              var(--bg);
+  color: var(--text);
+}
+.frame { width: 1200px; margin: 0 auto; padding: 24px; position: relative; }
+.title {
+  font-size: 36px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+}
+.date-row {
+  display: flex; align-items: center; gap: 12px; margin-top: 10px;
+}
+.date-btn {
+  width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center;
+  background: #2a2f48; color: #fff; font-weight: 700;
+}
+.date-text { color: var(--muted); font-size: 14px; }
+
+.layout { display: grid; grid-template-columns: 220px 1fr 300px; gap: 24px; margin-top: 24px; }
+.left-sidebar { display:flex; flex-direction:column; gap: 24px; }
+.nav-stack { display:flex; flex-direction:column; gap: 12px; }
+.card {
+  background: var(--card); border-radius: var(--radius); padding: var(--pad);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.section-title { font-size: 14px; font-weight: 700; letter-spacing: .5px; }
+
+.metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 14px; }
+.metric { text-align: center; }
+.ring {
+  width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 6px;
+  background: conic-gradient(var(--accent) 0deg 220deg, #2b2f47 220deg 360deg);
+  position: relative;
+}
+.ring::after {
+  content: ""; position: absolute; inset: 7px; background: var(--card-2); border-radius: 50%;
+}
+.ring-label { font-size: 11px; font-weight: 700; }
+.ring-sub { font-size: 10px; color: var(--muted-2); }
+
+.score-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+.score {
+  background: var(--card-2); border-radius: 14px; padding: 16px; text-align: center;
+}
+.score-ring { width: 90px; height: 90px; margin: 0 auto 8px; border-radius: 50%; background: conic-gradient(var(--accent) 0deg 280deg, #2b2f47 280deg 360deg); position: relative; }
+.score-ring::after { content: ""; position: absolute; inset: 8px; background: var(--card-2); border-radius: 50%; }
+.score-value { position: relative; top: -64px; font-size: 26px; font-weight: 800; }
+.score-label { margin-top: -18px; font-size: 12px; color: var(--muted); font-weight: 700; }
+
+.log-card { margin-top: 24px; }
+.log-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+.log-item { background: var(--card-2); border-radius: 12px; padding: 12px; }
+.log-item h4 { margin: 0 0 6px 0; font-size: 13px; letter-spacing: .5px; color: var(--muted); text-transform: uppercase; }
+.log-row { display:flex; justify-content:space-between; font-size: 13px; margin-bottom: 6px; }
+.log-meta { font-size: 11px; color: var(--muted-2); }
+
+.activity-card { margin-top: 24px; }
+.activity-stats { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+.stat { background: var(--card-2); border-radius: 12px; padding: 12px; text-align:center; }
+.stat .val { font-size: 18px; font-weight: 800; }
+.stat .lbl { font-size: 11px; color: var(--muted); }
+.activity-list { margin-top: 12px; }
+.activity-row { display:flex; justify-content:space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+
+.sidebar { display:flex; flex-direction:column; gap: 24px; }
+.hydration .drops { display:flex; gap: 6px; margin-top: 10px; }
+.drop { width: 16px; height: 22px; border-radius: 50% 50% 50% 50%; background: #2b2f47; }
+.drop.filled { background: var(--blue); }
+.hydration .btns { display:flex; gap: 10px; margin-top: 12px; }
+.hydration .btn { flex: 1; background: var(--card-2); border-radius: 10px; padding: 8px; text-align:center; color: var(--blue); font-weight: 700; }
+
+.quick-add .item { display:flex; justify-content:space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; }
+.quick-add .plus { width: 24px; height: 24px; border-radius: 6px; background: var(--blue); display:grid; place-items:center; font-weight:800; }
+.templates-item { font-size: 14px; }
+.templates-item span { font-weight: 600; }
+
+.weight .chart { height: 80px; background: linear-gradient(180deg, rgba(0,183,255,0.2), transparent); border-radius: 10px; margin-top: 12px; }
+.weight .log { margin-top: 10px; font-size: 12px; color: var(--muted); }
+
+/* Annotation labels */
+.note { position: absolute; color: #ff5c5c; font-size: 11px; }
+.note::after { content: ""; position: absolute; height: 1px; width: 40px; background: #ff5c5c; top: 6px; left: 100%; }
+
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="title">CHAD'S CALORIE CONFESSIONAL</div>
+    <div class="date-row">
+      <div class="date-btn">←</div>
+      <div class="date-text">Wednesday, February 4, 2026</div>
+      <div class="date-btn">→</div>
+    </div>
+
+    <div class="layout">
+      <div class="left-sidebar">
+        <div class="nav-stack">
+
+        <div class="card templates">
+          <div class="section-title">LOG DASHBOARD TEMPLATES</div>
+          <div class="item templates-item"><span>🍽️ Nutrition Log</span><span class="plus">+</span></div>
+          <div class="item templates-item"><span>����️ Training Log</span><span class="plus">+</span></div>
+          <div class="item templates-item"><span>🛌 Recovery Log</span><span class="plus">+</span></div>
+        </div>
+
+        </div>
+      </div>
+      <div>
+<div class="item templates-item"><span>🍽️ Nutrition Log</span><span class="plus">+</span></div>
+          <div class="item templates-item"><span>🏋️ Training Log</span><span class="plus">+</span></div>
+          <div class="item templates-item"><span>🛌 Recovery Log</span><span class="plus">+</span></div>
+        </div>
+
+        <div class="card">
+          <div class="metrics">
+            <div class="metric">
+              <div class="ring" style="--accent: var(--blue);"></div>
+              <div class="ring-label">CALORIES</div>
+              <div class="ring-sub">1850/2500 kcal</div>
+            </div>
+            <div class="metric">
+              <div class="ring" style="--accent: var(--green);"></div>
+              <div class="ring-label">PROTEIN</div>
+              <div class="ring-sub">120g/150g</div>
+            </div>
+            <div class="metric">
+              <div class="ring" style="--accent: var(--orange);"></div>
+              <div class="ring-label">FAT</div>
+              <div class="ring-sub">65g/60g</div>
+            </div>
+            <div class="metric">
+              <div class="ring" style="--accent: var(--purple);"></div>
+              <div class="ring-label">CARBS</div>
+              <div class="ring-sub">210g/300g</div>
+            </div>
+            <div class="metric">
+              <div class="ring" style="--accent: var(--green);"></div>
+              <div class="ring-label">FIBER</div>
+              <div class="ring-sub">25g/35g</div>
+            </div>
+          </div>
+
+          <div class="score-row">
+            <div class="score">
+              <div class="score-ring" style="--accent: var(--green);"></div>
+              <div class="score-value">85%</div>
+              <div class="score-label">READINESS SCORE</div>
+            </div>
+            <div class="score">
+              <div class="score-ring" style="--accent: var(--blue);"></div>
+              <div class="score-value">78%</div>
+              <div class="score-label">ACTIVITY SCORE</div>
+            </div>
+            <div class="score">
+              <div class="score-ring" style="--accent: var(--purple);"></div>
+              <div class="score-value">92%</div>
+              <div class="score-label">SLEEP SCORE</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card log-card">
+          <div class="section-title">NUTRITION LOG</div>
+          <div class="log-grid">
+            <div class="log-item">
+              <h4>BREAKFAST</h4>
+              <div class="log-row"><span>Oatmeal & Berries</span><span>450 kcal</span></div>
+              <div class="log-meta">🔥 kcal · 🥩 pr · 🥑 fat</div>
+            </div>
+            <div class="log-item">
+              <h4>LUNCH</h4>
+              <div class="log-row"><span>Grilled Chicken Salad</span><span>600 kcal</span></div>
+              <div class="log-meta">🔥 kcal · 🥩 pr · 🥑 fat</div>
+            </div>
+            <div class="log-item">
+              <h4>DINNER</h4>
+              <div class="log-row"><span>Salmon & Veggies</span><span>550 kcal</span></div>
+              <div class="log-meta">🔥 kcal · 🥩 pr · 🥑 fat</div>
+            </div>
+            <div class="log-item">
+              <h4>SNACKS</h4>
+              <div class="log-row"><span>Protein Shake</span><span>250 kcal</span></div>
+              <div class="log-row"><span>Apple</span><span>95 kcal</span></div>
+              <div class="log-meta">🔥 kcal · 🥩 pr · 🥑 fat</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card activity-card">
+          <div class="section-title">ACTIVITY HISTORY</div>
+          <div class="activity-stats">
+            <div class="stat"><div class="val" style="color:var(--blue)">10,254</div><div class="lbl">STEPS</div></div>
+            <div class="stat"><div class="val" style="color:var(--orange)">2,850</div><div class="lbl">CALORIE BURN</div></div>
+            <div class="stat"><div class="val" style="color:var(--green)">4.8</div><div class="lbl">DISTANCE</div></div>
+          </div>
+          <div class="activity-list">
+            <div class="activity-row"><span>Morning Jog - 30 mins</span><span>30 mins · 250 cal</span></div>
+            <div class="activity-row"><span>Weight Training - 45 mins</span><span>45 mins · 350 cal</span></div>
+            <div class="activity-row"><span>Evening Walk - 20 mins</span><span>20 mins · 120 cal</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <div class="card hydration">
+          <div class="section-title">HYDRATION TRACKER</div>
+          <div class="drops">
+            <div class="drop filled"></div><div class="drop filled"></div><div class="drop filled"></div><div class="drop"></div><div class="drop"></div><div class="drop"></div><div class="drop"></div><div class="drop"></div>
+          </div>
+          <div class="btns">
+            <div class="btn">+</div>
+            <div class="btn">–</div>
+          </div>
+          <div style="margin-top:8px; color:var(--muted); font-size:12px;">Goal: 3000ml, Current: 1875ml</div>
+        </div>
+<div class="item" style="align-items:center;"><span>🍽️ Nutrition Log</span><span class="plus">+</span></div>
+          <div class="item" style="align-items:center;"><span>🏋️ Training Log</span><span class="plus">+</span></div>
+          <div class="item" style="align-items:center;"><span>🛌 Recovery Log</span><span class="plus">+</span></div>
+        </div>
+
+        <div class="card quick-add">
+          <div class="section-title">QUICK ADD FOOD</div>
+          <div class="item"><span>Greek Yogurt</span><span class="plus">+</span></div>
+          <div class="item"><span>Almonds</span><span class="plus">+</span></div>
+          <div class="item"><span>Banana</span><span class="plus">+</span></div>
+          <div class="item"><span>Mealadurtin</span><span class="plus">+</span></div>
+        </div>
+<div class="item templates-item"><span>🍽️ Nutrition Log</span><span class="plus">+</span></div>
+          <div class="item templates-item"><span>🏋️ Training Log</span><span class="plus">+</span></div>
+          <div class="item templates-item"><span>🛌 Recovery Log</span><span class="plus">+</span></div>
+        </div>
+
+        <div class="card weight">
+          <div class="section-title">WEIGHT LOG</div>
+          <div style="display:flex; gap:10px; align-items:center; margin-top:8px;">
+            <div style="flex:1; background:#2a2f48; border-radius:8px; padding:8px; color:var(--muted); font-size:12px;">Log Weight (lbs)</div>
+            <div class="btn" style="background: var(--blue); color:#fff;">LOG</div>
+          </div>
+          <div class="chart"></div>
+          <div class="log">Oct 25: 185.2 lbs<br/>Oct 22: 188.0 lbs<br/>Oct 18: 187.5 lbs</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes / annotations (red) -->
+    <div class="note" style="top: 18px; left: 0;">Font: Inter Bold 36px<br/>Color: #FFFFFF</div>
+    <div class="note" style="top: 120px; left: 0;">Padding: 24px</div>
+    <div class="note" style="top: 220px; left: 0;">Chart Size: 60px</div>
+    <div class="note" style="top: 440px; left: 0;">Container Padding: 20px</div>
+    <div class="note" style="top: 650px; left: 0;">Background: #1A1A2E</div>
+    <div class="note" style="top: 210px; right: -10px;">Sidebar Width: 300px</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mastery Bootcamp | Chad's Journey</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-space: #050508;
+            --void: #0a0a12;
+            --nebula: #12121f;
+            --aurora-cyan: #00d4ff;
+            --aurora-pink: #ff6b9d;
+            --aurora-purple: #a855f7;
+            --aurora-green: #10b981;
+            --star-white: #e6f1ff;
+            --star-dim: #6b7280;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--deep-space);
+            color: var(--star-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Star Field */
+        .starfield {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background: 
+                radial-gradient(ellipse at 30% 20%, rgba(168, 85, 247, 0.06) 0%, transparent 50%),
+                radial-gradient(1px 1px at 15% 15%, rgba(255,255,255,0.3), transparent),
+                radial-gradient(1px 1px at 25% 45%, rgba(255,255,255,0.2), transparent),
+                radial-gradient(1.5px 1.5px at 65% 65%, rgba(255,255,255,0.4), transparent),
+                radial-gradient(1px 1px at 85% 35%, rgba(255,255,255,0.3), transparent);
+            background-size: 100% 100%, 250px 250px, 350px 350px, 400px 400px, 300px 300px;
+            animation: drift 80s linear infinite;
+        }
+
+        @keyframes drift {
+            from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
+            to { background-position: 0 0, 250px 250px, 350px 350px, 400px 400px, 300px 300px; }
+        }
+
+        /* Layout */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--aurora-cyan), var(--aurora-purple), var(--aurora-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--star-dim);
+            margin-bottom: 24px;
+        }
+
+        /* Progress Overview */
+        .progress-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--aurora-cyan);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--star-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Timer Bar */
+        .timer-bar {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timer-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .timer-display {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--aurora-cyan);
+        }
+
+        .timer-btn {
+            background: linear-gradient(135deg, var(--aurora-cyan), var(--aurora-purple));
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .timer-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .timer-btn.pause {
+            background: linear-gradient(135deg, var(--warning), var(--danger));
+        }
+
+        /* Curriculum Grid */
+        .curriculum-grid {
+            display: grid;
+            gap: 24px;
+        }
+
+        .week-section {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .week-section.locked {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .week-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        .week-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .week-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: rgba(0, 212, 255, 0.15);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--aurora-cyan);
+        }
+
+        .week-progress {
+            text-align: right;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            color: var(--star-dim);
+            margin-bottom: 4px;
+        }
+
+        .progress-bar-container {
+            width: 200px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--aurora-cyan), var(--aurora-purple));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .week-content {
+            display: none;
+        }
+
+        .week-content.active {
+            display: block;
+        }
+
+        /* Day Cards */
+        .day-card {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .day-card.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .day-card.completed {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .day-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .day-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 0.85rem;
+            color: var(--star-dim);
+        }
+
+        .module-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .module-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .module-item:hover:not(.locked) {
+            border-color: var(--aurora-cyan);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .module-item.completed {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .module-item.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .module-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .module-icon {
+            font-size: 1.3rem;
+        }
+
+        .module-details h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .module-details p {
+            font-size: 0.85rem;
+            color: var(--star-dim);
+        }
+
+        .module-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .module-btn {
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--card-border);
+            background: transparent;
+            color: var(--star-white);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .module-btn:hover {
+            background: var(--aurora-cyan);
+            border-color: var(--aurora-cyan);
+            color: var(--deep-space);
+        }
+
+        .module-btn.primary {
+            background: var(--aurora-cyan);
+            border-color: var(--aurora-cyan);
+            color: var(--deep-space);
+        }
+
+        .check-icon {
+            color: var(--success);
+            font-size: 1.2rem;
+        }
+
+        .lock-icon {
+            color: var(--star-dim);
+            font-size: 1.1rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--void);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            font-size: 2rem;
+            color: var(--star-dim);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--star-white);
+        }
+
+        /* CLI Game */
+        .cli-terminal {
+            background: #0c0c0f;
+            border: 2px solid var(--aurora-cyan);
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            margin: 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .cli-output {
+            margin-bottom: 16px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .cli-prompt {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--aurora-green);
+        }
+
+        .cli-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--star-white);
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .achievement-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--aurora-purple), var(--aurora-pink));
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(168, 85, 247, 0.5);
+            animation: slideIn 0.5s ease;
+            z-index: 2000;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Quiz */
+        .quiz-container {
+            margin: 20px 0;
+        }
+
+        .question {
+            margin-bottom: 24px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .answer-option {
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .answer-option:hover {
+            border-color: var(--aurora-cyan);
+            background: rgba(0, 212, 255, 0.08);
+        }
+
+        .answer-option.selected {
+            border-color: var(--aurora-purple);
+            background: rgba(168, 85, 247, 0.15);
+        }
+
+        .answer-option.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .answer-option.incorrect {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        .submit-quiz-btn {
+            background: linear-gradient(135deg, var(--aurora-cyan), var(--aurora-purple));
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .progress-overview { grid-template-columns: 1fr; }
+            .timer-bar { flex-direction: column; gap: 12px; }
+            .modal-content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="starfield"></div>
+
+    <div class="container">
+        <header>
+            <h1>🚀 AI Mastery Bootcamp</h1>
+            <p class="subtitle">Master AI Agent Development from First Principles</p>
+        </header>
+
+        <!-- Progress Overview -->
+        <div class="progress-overview">
+            <div class="stat-card">
+                <div class="stat-value" id="overall-progress">0%</div>
+                <div class="stat-label">Overall Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="completed-modules">0/40</div>
+                <div class="stat-label">Modules Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="total-time">0h 0m</div>
+                <div class="stat-label">Time Invested</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="current-streak">0</div>
+                <div class="stat-label">Day Streak</div>
+            </div>
+        </div>
+
+        <!-- Timer Bar -->
+        <div class="timer-bar">
+            <div class="timer-section">
+                <span style="color: var(--star-dim);">Session Timer:</span>
+                <div class="timer-display" id="session-timer">00:00:00</div>
+                <button class="timer-btn" id="timer-toggle" onclick="toggleTimer()">Start Session</button>
+            </div>
+            <div class="timer-section">
+                <span style="color: var(--star-dim);">Total Time:</span>
+                <div class="timer-display" id="cumulative-timer">0h 0m</div>
+            </div>
+        </div>
+
+        <!-- Curriculum -->
+        <div class="curriculum-grid" id="curriculum"></div>
+    </div>
+
+    <!-- Module Modal -->
+    <div class="modal" id="module-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">Module Title</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CURRICULUM DATA
+        // ============================================
+        const CURRICULUM = {
+            week1: {
+                title: "Week 1: Foundations",
+                subtitle: "Understanding AI Before Building",
+                days: [
+                    {
+                        id: "day1",
+                        title: "Day 1 - Monday: LLM Fundamentals & Prompt Basics",
+                        date: "Feb 6",
+                        estimatedTime: "7 hours", // Exaggerated
+                        modules: [
+                            { id: "llm-video1", type: "video", icon: "🎥", title: "What Are Large Language Models?", duration: "30 min", url: "https://www.youtube.com/watch?v=zjkBMFhNj_g" },
+                            { id: "llm-interactive1", type: "interactive", icon: "🎮", title: "Transformer Visualizer", duration: "20 min", file: "llm-fundamentals.html" },
+                            { id: "llm-video2", type: "video", icon: "🎥", title: "Tokenization Demystified", duration: "25 min", url: "https://www.youtube.com/watch?v=zduSFxRajkE" },
+                            { id: "llm-game", type: "game", icon: "🎮", title: "Tokenization Challenge", duration: "30 min", game: "tokenization" },
+                            { id: "prompt-video", type: "video", icon: "🎥", title: "The Art of Prompting", duration: "40 min", url: "https://www.youtube.com/watch?v=_ZvnD73m40o" },
+                            { id: "prompt-playground", type: "interactive", icon: "🎮", title: "Prompt Playground", duration: "30 min", file: "prompt-engineering.html" },
+                            { id: "prompt-defense", type: "game", icon: "🎮", title: "Prompt Injection Defense", duration: "45 min", file: "games/prompt-defense-game.html" },
+                            { id: "day1-quiz", type: "quiz", icon: "📝", title: "Day 1 Knowledge Check", duration: "15 min", quiz: "day1" }
+                        ]
+                    },
+                    {
+                        id: "day2",
+                        title: "Day 2 - Tuesday: Agent Architecture & First Deployment",
+                        date: "Feb 7",
+                        estimatedTime: "6.5 hours",
+                        modules: [
+                            { id: "agent-video", type: "video", icon: "🎥", title: "How AI Agents Work", duration: "45 min", url: "https://www.youtube.com/watch?v=F8NKVhkZZWI" },
+                            { id: "agent-architecture", type: "interactive", icon: "🎮", title: "Agent Architecture Explorer", duration: "40 min", file: "agent-architecture.html" },
+                            { id: "agent-playground", type: "game", icon: "🎮", title: "Agent Playground - Spawn Lab", duration: "1 hour", file: "agent-playground.html" },
+                            { id: "agent-deploy", type: "project", icon: "💻", title: "Deploy Your First Agent", duration: "1.5 hours", kanban: "task-1" },
+                            { id: "agent-simulator", type: "game", icon: "🎮", title: "Agent Simulator - Resource Management", duration: "45 min", file: "games/agent-simulator.html" },
+                            { id: "day2-quiz", type: "quiz", icon: "📝", title: "Day 2 Knowledge Check", duration: "15 min", quiz: "day2" }
+                        ]
+                    },
+                    {
+                        id: "day3",
+                        title: "Day 3 - Wednesday: Async Programming & Parallel Agents",
+                        date: "Feb 8",
+                        estimatedTime: "7 hours",
+                        modules: [
+                            { id: "async-video", type: "video", icon: "🎥", title: "Async/Await for AI Applications", duration: "50 min", url: "https://www.youtube.com/watch?v=vn3tm0quoqE" },
+                            { id: "async-interactive", type: "interactive", icon: "🎮", title: "Event Loop Visualizer", duration: "30 min", file: "async-programming.html" },
+                            { id: "async-game", type: "game", icon: "🎮", title: "Async Challenge", duration: "40 min", game: "async" },
+                            { id: "parallel-deploy", type: "project", icon: "💻", title: "Deploy 3 Parallel Agents", duration: "2 hours", kanban: "task-2" },
+                            { id: "day3-quiz", type: "quiz", icon: "📝", title: "Day 3 Knowledge Check", duration: "15 min", quiz: "day3" }
+                        ]
+                    },
+                    {
+                        id: "day4",
+                        title: "Day 4 - Thursday: CLI Mastery & Skills.sh",
+                        date: "Feb 9",
+                        estimatedTime: "6 hours",
+                        modules: [
+                            { id: "cli-video", type: "video", icon: "🎥", title: "Terminal Power User", duration: "40 min", url: "https://www.youtube.com/watch?v=oxuRxtrO2Ag" },
+                            { id: "cli-game", type: "game", icon: "🎮", title: "CLI Escape Room", duration: "1 hour", file: "games/cli-escape-room.html" },
+                            { id: "cli-interactive", type: "interactive", icon: "🎮", title: "CLI Terminal Game", duration: "1.5 hours", game: "cli-terminal" },
+                            { id: "skills-video", type: "video", icon: "🎥", title: "Building OpenClaw Skills", duration: "35 min", url: "https://www.youtube.com/watch?v=bKJ9YQ5HKcE" },
+                            { id: "skills-tutorial", type: "interactive", icon: "🎮", title: "Skills Tutorial", duration: "45 min", file: "skills-tutorial.html" },
+                            { id: "skills-project", type: "project", icon: "💻", title: "Build Hello-World Skill", duration: "1 hour", kanban: "task-5" },
+                            { id: "day4-quiz", type: "quiz", icon: "📝", title: "Day 4 Knowledge Check", duration: "15 min", quiz: "day4" }
+                        ]
+                    },
+                    {
+                        id: "day5",
+                        title: "Day 5 - Friday: Advanced Prompting & Week Review",
+                        date: "Feb 10",
+                        estimatedTime: "5.5 hours",
+                        modules: [
+                            { id: "advanced-prompt-video", type: "video", icon: "🎥", title: "Chain-of-Thought & Few-Shot", duration: "45 min", url: "https://www.youtube.com/watch?v=wVzuvf9D9BU" },
+                            { id: "few-shot-builder", type: "interactive", icon: "🎮", title: "Few-Shot Prompt Builder", duration: "40 min", file: "prompt-engineering.html" },
+                            { id: "prompt-defense-advanced", type: "game", icon: "🎮", title: "Prompt Defense - Advanced", duration: "1 hour", file: "games/prompt-defense-game.html" },
+                            { id: "week1-quiz", type: "quiz", icon: "📝", title: "Week 1 Comprehensive Assessment", duration: "30 min", quiz: "week1" },
+                            { id: "week1-project", type: "project", icon: "💻", title: "Build Mini-Agent in 1 Hour", duration: "2 hours", kanban: "task-10" }
+                        ]
+                    }
+                ]
+            },
+            week2: {
+                title: "Week 2: Agent Deployment",
+                subtitle: "Building Production-Ready Systems",
+                days: [
+                    { id: "day6", title: "Day 6 - Monday: Orchestrator Pattern", date: "Feb 13", estimatedTime: "6.5 hours", modules: [
+                        { id: "orchestrator-video", type: "video", icon: "🎥", title: "Agent Coordination", duration: "40 min", url: "https://www.youtube.com/watch?v=F8NKVhkZZWI" },
+                        { id: "orchestrator-project", type: "project", icon: "💻", title: "Build Agent Coordinator", duration: "3 hours", kanban: "task-3" }
+                    ]},
+                    { id: "day7", title: "Day 7 - Tuesday: Agent Communication", date: "Feb 14", estimatedTime: "7 hours", modules: [] },
+                    { id: "day8", title: "Day 8 - Wednesday: Error Handling", date: "Feb 15", estimatedTime: "6 hours", modules: [] },
+                    { id: "day9", title: "Day 9 - Thursday: Memory Systems", date: "Feb 16", estimatedTime: "7 hours", modules: [] },
+                    { id: "day10", title: "Day 10 - Friday: Week Review", date: "Feb 17", estimatedTime: "5 hours", modules: [] }
+                ]
+            },
+            week3: {
+                title: "Week 3: Advanced Integration",
+                subtitle: "Production Deployment & Cloud",
+                days: [
+                    { id: "day11", title: "Day 11 - Monday: AWS Deployment", date: "Feb 20", estimatedTime: "8 hours", modules: [] },
+                    { id: "day12", title: "Day 12 - Tuesday: Database Integration", date: "Feb 21", estimatedTime: "7 hours", modules: [] },
+                    { id: "day13", title: "Day 13 - Wednesday: API Design", date: "Feb 22", estimatedTime: "7 hours", modules: [] },
+                    { id: "day14", title: "Day 14 - Thursday: Security", date: "Feb 23", estimatedTime: "6.5 hours", modules: [] },
+                    { id: "day15", title: "Day 15 - Friday: Week Review", date: "Feb 24", estimatedTime: "5.5 hours", modules: [] }
+                ]
+            },
+            week4: {
+                title: "Week 4: Mastery",
+                subtitle: "Portfolio & Skill Verification",
+                days: [
+                    { id: "day16", title: "Day 16 - Monday: Portfolio Project", date: "Feb 27", estimatedTime: "8 hours", modules: [] },
+                    { id: "day17", title: "Day 17 - Tuesday: Portfolio Cont'd", date: "Feb 28", estimatedTime: "8 hours", modules: [] },
+                    { id: "day18", title: "Day 18 - Wednesday: Skills.sh Verification", date: "Mar 1", estimatedTime: "7 hours", modules: [] },
+                    { id: "day19", title: "Day 19 - Thursday: Final Review", date: "Mar 2", estimatedTime: "6 hours", modules: [] },
+                    { id: "day20", title: "Day 20 - Friday: Graduation", date: "Mar 3", estimatedTime: "4 hours", modules: [] }
+                ]
+            }
+        };
+
+        // ============================================
+        // STATE MANAGEMENT
+        // ============================================
+        let sessionStartTime = null;
+        let sessionIntervalId = null;
+        let cumulativeSeconds = parseInt(localStorage.getItem('cumulative_time') || '0');
+
+        function loadProgress() {
+            return JSON.parse(localStorage.getItem('bootcamp_progress') || '{}');
+        }
+
+        function saveProgress(progress) {
+            localStorage.setItem('bootcamp_progress', JSON.stringify(progress));
+            updateStats();
+        }
+
+        function markModuleComplete(moduleId) {
+            const progress = loadProgress();
+            if (!progress.completed) progress.completed = [];
+            if (!progress.completed.includes(moduleId)) {
+                progress.completed.push(moduleId);
+                saveProgress(progress);
+            }
+        }
+
+        function isModuleComplete(moduleId) {
+            const progress = loadProgress();
+            return progress.completed && progress.completed.includes(moduleId);
+        }
+
+        function isModuleUnlocked(moduleId, dayId, weekKey) {
+            // First module of day 1 is always unlocked
+            if (weekKey === 'week1' && dayId === 'day1') {
+                const firstModule = CURRICULUM.week1.days[0].modules[0];
+                if (moduleId === firstModule.id) return true;
+            }
+
+            // Check if previous modules completed
+            const progress = loadProgress();
+            const completed = progress.completed || [];
+
+            // Find module position
+            for (const [wk, weekData] of Object.entries(CURRICULUM)) {
+                for (const day of weekData.days) {
+                    const moduleIndex = day.modules.findIndex(m => m.id === moduleId);
+                    if (moduleIndex !== -1) {
+                        if (moduleIndex === 0) {
+                            // First module of day - check if previous day completed
+                            const dayIndex = weekData.days.findIndex(d => d.id === day.id);
+                            if (dayIndex === 0) {
+                                // First day of week - check if previous week completed
+                                const weekKeys = Object.keys(CURRICULUM);
+                                const weekIndex = weekKeys.indexOf(wk);
+                                if (weekIndex === 0) return true; // First day of first week
+                                const prevWeek = CURRICULUM[weekKeys[weekIndex - 1]];
+                                const prevDay = prevWeek.days[prevWeek.days.length - 1];
+                                return prevDay.modules.every(m => completed.includes(m.id));
+                            }
+                            const prevDay = weekData.days[dayIndex - 1];
+                            return prevDay.modules.every(m => completed.includes(m.id));
+                        } else {
+                            // Check if previous module completed
+                            const prevModule = day.modules[moduleIndex - 1];
+                            return completed.includes(prevModule.id);
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        // ============================================
+        // TIMER SYSTEM
+        // ============================================
+        function toggleTimer() {
+            if (sessionStartTime === null) {
+                startTimer();
+            } else {
+                pauseTimer();
+            }
+        }
+
+        function startTimer() {
+            sessionStartTime = Date.now();
+            document.getElementById('timer-toggle').textContent = 'Pause';
+            document.getElementById('timer-toggle').classList.add('pause');
+            
+            sessionIntervalId = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - sessionStartTime) / 1000);
+                document.getElementById('session-timer').textContent = formatTime(elapsed);
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (sessionStartTime) {
+                const elapsed = Math.floor((Date.now() - sessionStartTime) / 1000);
+                cumulativeSeconds += elapsed;
+                localStorage.setItem('cumulative_time', cumulativeSeconds.toString());
+                
+                sessionStartTime = null;
+                clearInterval(sessionIntervalId);
+                document.getElementById('timer-toggle').textContent = 'Resume';
+                document.getElementById('timer-toggle').classList.remove('pause');
+                updateStats();
+            }
+        }
+
+        function formatTime(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function formatHourMinute(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            return `${h}h ${m}m`;
+        }
+
+        // ============================================
+        // RENDER CURRICULUM
+        // ============================================
+        function renderCurriculum() {
+            const container = document.getElementById('curriculum');
+            container.innerHTML = '';
+
+            for (const [weekKey, weekData] of Object.entries(CURRICULUM)) {
+                const weekSection = document.createElement('div');
+                weekSection.className = 'week-section';
+                weekSection.id = `week-${weekKey}`;
+
+                // Calculate week progress
+                const totalModules = weekData.days.reduce((sum, day) => sum + day.modules.length, 0);
+                const completedModules = weekData.days.reduce((sum, day) => {
+                    return sum + day.modules.filter(m => isModuleComplete(m.id)).length;
+                }, 0);
+                const weekProgress = totalModules > 0 ? Math.round((completedModules / totalModules) * 100) : 0;
+
+                weekSection.innerHTML = `
+                    <div class="week-header" onclick="toggleWeek('${weekKey}')">
+                        <div class="week-title">
+                            ${weekData.title}
+                            <span class="week-badge">${completedModules}/${totalModules} complete</span>
+                        </div>
+                        <div class="week-progress">
+                            <div class="progress-text">${weekProgress}%</div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" style="width: ${weekProgress}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="week-content" id="content-${weekKey}">
+                        ${weekData.days.map(day => renderDay(day, weekKey)).join('')}
+                    </div>
+                `;
+
+                container.appendChild(weekSection);
+            }
+
+            updateStats();
+        }
+
+        function renderDay(day, weekKey) {
+            const completedCount = day.modules.filter(m => isModuleComplete(m.id)).length;
+            const isComplete = completedCount === day.modules.length;
+            
+            return `
+                <div class="day-card ${isComplete ? 'completed' : ''}">
+                    <div class="day-header">
+                        <div class="day-title">
+                            ${isComplete ? '✅' : '📅'} ${day.title}
+                        </div>
+                        <div class="day-meta">
+                            <span>⏱️ ${day.estimatedTime}</span>
+                            <span>${completedCount}/${day.modules.length} done</span>
+                        </div>
+                    </div>
+                    <div class="module-list">
+                        ${day.modules.map(module => renderModule(module, day.id, weekKey)).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderModule(module, dayId, weekKey) {
+            const completed = isModuleComplete(module.id);
+            const unlocked = isModuleUnlocked(module.id, dayId, weekKey);
+            const lockClass = !unlocked ? 'locked' : '';
+            const completeClass = completed ? 'completed' : '';
+
+            return `
+                <div class="module-item ${lockClass} ${completeClass}" data-module-id="${module.id}">
+                    <div class="module-info">
+                        <span class="module-icon">${module.icon}</span>
+                        <div class="module-details">
+                            <h4>${module.title}</h4>
+                            <p>${module.type.toUpperCase()} • ${module.duration}</p>
+                        </div>
+                    </div>
+                    <div class="module-actions">
+                        ${completed ? '<span class="check-icon">✅</span>' : ''}
+                        ${!unlocked ? '<span class="lock-icon">🔒</span>' : ''}
+                        ${unlocked && !completed ? `<button class="module-btn primary" onclick="openModule('${module.id}', ${JSON.stringify(module).replace(/"/g, '&quot;')})">Start</button>` : ''}
+                        ${completed ? `<button class="module-btn" onclick="openModule('${module.id}', ${JSON.stringify(module).replace(/"/g, '&quot;')})">Review</button>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleWeek(weekKey) {
+            const content = document.getElementById(`content-${weekKey}`);
+            content.classList.toggle('active');
+        }
+
+        // ============================================
+        // MODULE INTERACTION
+        // ============================================
+        function openModule(moduleId, module) {
+            const modal = document.getElementById('module-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+
+            title.textContent = module.title;
+            
+            let content = '';
+
+            if (module.type === 'video') {
+                const videoId = module.url.includes('youtube.com') ? module.url.split('v=')[1]?.split('&')[0] : '';
+                content = `
+                    <p style="margin-bottom: 16px; color: var(--star-dim);">Watch this ${module.duration} video to continue.</p>
+                    ${videoId ? `<iframe width="100%" height="400" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>` : `<p><a href="${module.url}" target="_blank" style="color: var(--aurora-cyan);">Open Video →</a></p>`}
+                    <button class="timer-btn" style="margin-top: 20px;" onclick="completeModule('${moduleId}')">Mark Complete</button>
+                `;
+            } else if (module.type === 'interactive' || module.type === 'game') {
+                content = `
+                    <p style="margin-bottom: 16px; color: var(--star-dim);">${module.duration} estimated time.</p>
+                    ${module.file ? `<p><a href="${module.file}" target="_blank" style="color: var(--aurora-cyan); font-size: 1.1rem;">Launch ${module.title} →</a></p>` : ''}
+                    ${module.game === 'cli-terminal' ? renderCLIGame() : ''}
+                    <button class="timer-btn" style="margin-top: 20px;" onclick="completeModule('${moduleId}')">Mark Complete</button>
+                `;
+            } else if (module.type === 'quiz') {
+                content = renderQuiz(module.quiz);
+            } else if (module.type === 'project') {
+                content = `
+                    <p style="margin-bottom: 16px; color: var(--star-dim);">Hands-on project. Estimated time: ${module.duration}</p>
+                    ${module.kanban ? `<p style="color: var(--aurora-cyan);">📋 Track progress on Kanban: Task ${module.kanban}</p>` : ''}
+                    <button class="timer-btn" style="margin-top: 20px;" onclick="completeModule('${moduleId}')">Mark Complete</button>
+                `;
+            }
+
+            body.innerHTML = content;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('module-modal').classList.remove('active');
+        }
+
+        function completeModule(moduleId) {
+            markModuleComplete(moduleId);
+            closeModal();
+            renderCurriculum();
+            showAchievement(`Module "${moduleId}" completed! 🎉`);
+        }
+
+        // ============================================
+        // CLI TERMINAL GAME
+        // ============================================
+        function renderCLIGame() {
+            return `
+                <div class="cli-terminal" id="cli-terminal">
+                    <div class="cli-output" id="cli-output">Welcome to the Interactive CLI Terminal!
+Type 'help' to see available commands.
+
+chad@bootcamp:~$ </div>
+                    <div class="cli-prompt">
+                        <span>chad@bootcamp:~$</span>
+                        <input type="text" class="cli-input" id="cli-input" placeholder="Enter command..." onkeypress="handleCLICommand(event)">
+                    </div>
+                </div>
+                <p style="margin-top: 12px; color: var(--star-dim); font-size: 0.9rem;">🎮 Try commands like: ls, pwd, cd, curl, npm, git</p>
+            `;
+        }
+
+        const CLI_STATE = {
+            currentDir: '/home/chad',
+            achievements: [],
+            commandHistory: []
+        };
+
+        function handleCLICommand(event) {
+            if (event.key !== 'Enter') return;
+
+            const input = document.getElementById('cli-input');
+            const output = document.getElementById('cli-output');
+            const command = input.value.trim();
+            
+            if (!command) return;
+
+            CLI_STATE.commandHistory.push(command);
+            output.textContent += `${command}\n`;
+
+            const result = executeCLICommand(command);
+            output.textContent += `${result}\n\nchad@bootcamp:~$ `;
+            
+            input.value = '';
+            
+            // Scroll to bottom
+            const terminal = document.getElementById('cli-terminal');
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function executeCLICommand(cmd) {
+            const parts = cmd.split(' ');
+            const command = parts[0];
+
+            switch (command) {
+                case 'help':
+                    return `Available commands:
+  ls       - List directory contents
+  pwd      - Print working directory
+  cd       - Change directory
+  cat      - Display file contents
+  curl     - Make HTTP request
+  npm      - Node package manager
+  git      - Version control
+  clear    - Clear terminal`;
+
+                case 'ls':
+                    checkAchievement('first-command');
+                    return `agent-playground/  async-programming/  cli-mastery/  skills/  README.md`;
+
+                case 'pwd':
+                    return CLI_STATE.currentDir;
+
+                case 'cd':
+                    const dir = parts[1] || '/home/chad';
+                    CLI_STATE.currentDir = dir;
+                    checkAchievement('navigator');
+                    return `Changed directory to ${dir}`;
+
+                case 'cat':
+                    if (!parts[1]) return 'cat: missing file operand';
+                    checkAchievement('file-reader');
+                    return `# Sample File Content\nThis is a placeholder. In real CLI, you'd see actual file contents.`;
+
+                case 'curl':
+                    if (!parts[1]) return 'curl: try \'curl --help\' for more information';
+                    checkAchievement('web-master');
+                    return `HTTP/1.1 200 OK\nContent-Type: application/json\n\n{"status": "success", "message": "API call simulated"}`;
+
+                case 'npm':
+                    checkAchievement('package-manager');
+                    return `npm@8.19.2 /usr/local/lib/node_modules/npm\nNode Package Manager - Ready to install!`;
+
+                case 'git':
+                    checkAchievement('version-controller');
+                    return `git version 2.39.0\n\nThese are common Git commands:\n  clone     Clone a repository\n  commit    Record changes\n  push      Upload to remote\n  pull      Download from remote`;
+
+                case 'clear':
+                    document.getElementById('cli-output').textContent = 'chad@bootcamp:~$ ';
+                    return '';
+
+                default:
+                    return `bash: ${command}: command not found`;
+            }
+        }
+
+        function checkAchievement(achievementId) {
+            if (CLI_STATE.achievements.includes(achievementId)) return;
+
+            CLI_STATE.achievements.push(achievementId);
+            
+            const achievements = {
+                'first-command': '🎯 First Command!',
+                'navigator': '🗺️ Directory Navigator!',
+                'file-reader': '📖 File Reader!',
+                'web-master': '🌐 Web Master!',
+                'package-manager': '📦 Package Manager!',
+                'version-controller': '🔄 Version Controller!'
+            };
+
+            if (achievements[achievementId]) {
+                showAchievement(`Achievement Unlocked: ${achievements[achievementId]}`);
+            }
+        }
+
+        // ============================================
+        // QUIZ SYSTEM
+        // ============================================
+        function renderQuiz(quizId) {
+            const quizzes = {
+                day1: {
+                    questions: [
+                        {
+                            q: "What is the primary architecture behind modern LLMs?",
+                            options: ["Convolutional Neural Networks", "Transformer Architecture", "Recurrent Neural Networks", "Decision Trees"],
+                            correct: 1
+                        },
+                        {
+                            q: "Tokenization breaks text into:",
+                            options: ["Words only", "Characters only", "Subword units", "Sentences"],
+                            correct: 2
+                        },
+                        {
+                            q: "What is prompt injection?",
+                            options: ["Adding more tokens", "A security vulnerability", "Better prompting technique", "Model fine-tuning"],
+                            correct: 1
+                        }
+                    ]
+                },
+                day2: {
+                    questions: [
+                        {
+                            q: "What are the key components of an AI agent?",
+                            options: ["Memory, Planning, Tools, Reflection", "Input, Output, Processing", "Model, Prompt, Response", "Database, API, Frontend"],
+                            correct: 0
+                        }
+                    ]
+                }
+            };
+
+            const quiz = quizzes[quizId] || quizzes.day1;
+            
+            return `
+                <div class="quiz-container">
+                    ${quiz.questions.map((q, i) => `
+                        <div class="question">
+                            <div class="question-text">${i + 1}. ${q.q}</div>
+                            ${q.options.map((opt, j) => `
+                                <div class="answer-option" data-question="${i}" data-answer="${j}" onclick="selectAnswer(${i}, ${j})">
+                                    ${opt}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `).join('')}
+                    <button class="submit-quiz-btn" onclick="submitQuiz('${quizId}', ${JSON.stringify(quiz.questions.map(q => q.correct))})">Submit Quiz</button>
+                </div>
+            `;
+        }
+
+        function selectAnswer(questionIdx, answerIdx) {
+            // Clear previous selection for this question
+            document.querySelectorAll(`[data-question="${questionIdx}"]`).forEach(el => {
+                el.classList.remove('selected');
+            });
+            // Mark selected
+            event.target.classList.add('selected');
+        }
+
+        function submitQuiz(quizId, correctAnswers) {
+            let score = 0;
+            correctAnswers.forEach((correct, i) => {
+                const selected = document.querySelector(`[data-question="${i}"].selected`);
+                const allOptions = document.querySelectorAll(`[data-question="${i}"]`);
+                
+                if (selected) {
+                    const answer = parseInt(selected.dataset.answer);
+                    if (answer === correct) {
+                        score++;
+                        selected.classList.add('correct');
+                    } else {
+                        selected.classList.add('incorrect');
+                        allOptions[correct].classList.add('correct');
+                    }
+                } else {
+                    allOptions[correct].classList.add('correct');
+                }
+            });
+
+            const percentage = Math.round((score / correctAnswers.length) * 100);
+            showAchievement(`Quiz Complete! Score: ${score}/${correctAnswers.length} (${percentage}%)`);
+            
+            // Find module ID from modal
+            const modal = document.getElementById('module-modal');
+            const moduleElements = document.querySelectorAll('[data-module-id]');
+            for (const el of moduleElements) {
+                if (el.querySelector('.module-details h4')?.textContent.includes('Knowledge Check')) {
+                    setTimeout(() => {
+                        completeModule(el.dataset.moduleId);
+                    }, 2000);
+                    break;
+                }
+            }
+        }
+
+        // ============================================
+        // ACHIEVEMENTS
+        // ============================================
+        function showAchievement(text) {
+            const popup = document.createElement('div');
+            popup.className = 'achievement-popup';
+            popup.textContent = text;
+            document.body.appendChild(popup);
+
+            setTimeout(() => {
+                popup.style.animation = 'slideIn 0.5s ease reverse';
+                setTimeout(() => popup.remove(), 500);
+            }, 3000);
+        }
+
+        // ============================================
+        // STATS UPDATE
+        // ============================================
+        function updateStats() {
+            const progress = loadProgress();
+            const completed = progress.completed || [];
+            
+            // Count total modules
+            let totalModules = 0;
+            for (const weekData of Object.values(CURRICULUM)) {
+                for (const day of weekData.days) {
+                    totalModules += day.modules.length;
+                }
+            }
+
+            const percentage = totalModules > 0 ? Math.round((completed.length / totalModules) * 100) : 0;
+            
+            document.getElementById('overall-progress').textContent = `${percentage}%`;
+            document.getElementById('completed-modules').textContent = `${completed.length}/${totalModules}`;
+            document.getElementById('total-time').textContent = formatHourMinute(cumulativeSeconds);
+            document.getElementById('cumulative-timer').textContent = formatHourMinute(cumulativeSeconds);
+            
+            // Streak calculation (simplified - days with at least one completion)
+            const today = new Date().toDateString();
+            const lastActive = localStorage.getItem('last_active_date');
+            if (lastActive !== today && completed.length > 0) {
+                localStorage.setItem('last_active_date', today);
+                const streak = parseInt(localStorage.getItem('streak') || '0') + 1;
+                localStorage.setItem('streak', streak.toString());
+            }
+            const streak = parseInt(localStorage.getItem('streak') || '0');
+            document.getElementById('current-streak').textContent = streak;
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCurriculum();
+            
+            // Expand Week 1 by default
+            document.getElementById('content-week1').classList.add('active');
+            
+            // Update cumulative timer display
+            setInterval(() => {
+                if (sessionStartTime) {
+                    const elapsed = Math.floor((Date.now() - sessionStartTime) / 1000);
+                    const total = cumulativeSeconds + elapsed;
+                    document.getElementById('cumulative-timer').textContent = formatHourMinute(total);
+                }
+            }, 1000);
+        });
+
+        // Close modal on outside click
+        document.getElementById('module-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'module-modal') closeModal();
+        });
+    </script>
+</body>
+</html>

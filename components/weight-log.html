@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weight Log - Space Nutrition Tracker</title>
+  <style>
+    :root {
+      --deep-space: #050508;
+      --aurora-cyan: #00d4ff;
+      --aurora-pink: #ff6b9d;
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.7);
+      --success: #4ade80;
+      --warning: #fbbf24;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--deep-space);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* Animated star background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,0.8), transparent),
+        radial-gradient(2px 2px at 40px 70px, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1px 1px at 90px 40px, rgba(255,255,255,0.9), transparent),
+        radial-gradient(2px 2px at 130px 80px, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1px 1px at 160px 120px, rgba(255,255,255,0.7), transparent),
+        radial-gradient(2px 2px at 200px 50px, var(--aurora-cyan), transparent),
+        radial-gradient(1px 1px at 250px 160px, rgba(255,255,255,0.6), transparent),
+        radial-gradient(2px 2px at 300px 90px, var(--aurora-pink), transparent);
+      background-repeat: repeat;
+      background-size: 350px 200px;
+      animation: twinkle 8s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
+    .weight-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      animation: cardFloat 6s ease-in-out infinite;
+    }
+
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--aurora-cyan), var(--aurora-pink));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      animation: iconPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes iconPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.4); }
+      50% { box-shadow: 0 0 20px 5px rgba(0, 212, 255, 0.2); }
+    }
+
+    .card-title {
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+    }
+
+    .card-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    /* Stats Summary */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .stat-box:hover {
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-2px);
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--aurora-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .stat-value.positive { color: var(--success); }
+    .stat-value.negative { color: var(--aurora-pink); }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+
+    .trend-arrow {
+      font-size: 0.9rem;
+    }
+
+    /* Input Section */
+    .input-section {
+      margin-bottom: 24px;
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 10px;
+    }
+
+    .weight-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .weight-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .weight-input:focus {
+      border-color: var(--aurora-cyan);
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, var(--aurora-cyan), var(--aurora-pink));
+      border: none;
+      border-radius: 14px;
+      padding: 16px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--deep-space);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .submit-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(0, 212, 255, 0.4);
+    }
+
+    .submit-btn:hover::before {
+      left: 100%;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* History Section */
+    .history-section {
+      border-top: 1px solid var(--glass-border);
+      padding-top: 20px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .history-title {
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .sync-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: syncPulse 2s infinite;
+    }
+
+    .sync-dot.offline {
+      background: var(--warning);
+      animation: none;
+    }
+
+    @keyframes syncPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .history-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .history-list::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+    }
+
+    .history-list::-webkit-scrollbar-thumb {
+      background: var(--aurora-cyan);
+      border-radius: 4px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: all 0.3s ease;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .history-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(0, 212, 255, 0.3);
+    }
+
+    .history-item:first-child {
+      background: rgba(0, 212, 255, 0.1);
+      border-color: rgba(0, 212, 255, 0.3);
+    }
+
+    .history-date {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .history-weight {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-value {
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .history-change {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .history-change.up {
+      background: rgba(255, 107, 157, 0.2);
+      color: var(--aurora-pink);
+    }
+
+    .history-change.down {
+      background: rgba(74, 222, 128, 0.2);
+      color: var(--success);
+    }
+
+    .history-change.same {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: linear-gradient(135deg, var(--aurora-cyan), var(--aurora-pink));
+      color: var(--deep-space);
+      padding: 14px 28px;
+      border-radius: 30px;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 0.4s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 480px) {
+      .weight-card {
+        padding: 24px 20px;
+        border-radius: 20px;
+      }
+
+      .card-title {
+        font-size: 1.3rem;
+      }
+
+      .stats-row {
+        gap: 8px;
+      }
+
+      .stat-box {
+        padding: 12px 8px;
+      }
+
+      .stat-value {
+        font-size: 1.1rem;
+      }
+
+      .input-wrapper {
+        flex-direction: column;
+      }
+
+      .submit-btn {
+        width: 100%;
+      }
+
+      .history-list {
+        max-height: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="weight-card">
+    <div class="card-header">
+      <div class="card-icon">⚖️</div>
+      <div>
+        <div class="card-title">Weight Log</div>
+        <div class="card-subtitle">Track your cosmic progress</div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-value" id="currentWeight">--</div>
+        <div class="stat-label">Current</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="trendIndicator">--</div>
+        <div class="stat-label">Trend</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="totalChange">--</div>
+        <div class="stat-label">Total Δ</div>
+      </div>
+    </div>
+
+    <div class="input-section">
+      <div class="input-wrapper">
+        <input 
+          type="number" 
+          class="weight-input" 
+          id="weightInput" 
+          placeholder="Enter weight (lbs)" 
+          step="0.1"
+          min="0"
+          max="999"
+        >
+        <button class="submit-btn" id="submitBtn">Log 🚀</button>
+      </div>
+    </div>
+
+    <div class="history-section">
+      <div class="history-header">
+        <div class="history-title">Recent Entries</div>
+        <div class="sync-indicator">
+          <div class="sync-dot" id="syncDot"></div>
+          <span id="syncStatus">Local</span>
+        </div>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="empty-state">
+          <div class="empty-icon">🌌</div>
+          <div>No entries yet. Start your journey!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_BASE = 'http://192.168.1.253:3001/api/v1';
+    const STORAGE_KEY = 'space_weight_log';
+    
+    let useAPI = false;
+    let weights = [];
+
+    // DOM Elements
+    const weightInput = document.getElementById('weightInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const historyList = document.getElementById('historyList');
+    const currentWeightEl = document.getElementById('currentWeight');
+    const trendIndicatorEl = document.getElementById('trendIndicator');
+    const totalChangeEl = document.getElementById('totalChange');
+    const syncDot = document.getElementById('syncDot');
+    const syncStatus = document.getElementById('syncStatus');
+    const toast = document.getElementById('toast');
+
+    // Initialize
+    async function init() {
+      await checkAPIStatus();
+      await loadWeights();
+      renderHistory();
+      updateStats();
+    }
+
+    // Check if API is available
+    async function checkAPIStatus() {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3000);
+        
+        const response = await fetch(`${API_BASE}/weight`, {
+          method: 'GET',
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        
+        if (response.ok) {
+          useAPI = true;
+          syncDot.classList.remove('offline');
+          syncStatus.textContent = 'Synced';
+        }
+      } catch (e) {
+        useAPI = false;
+        syncDot.classList.add('offline');
+        syncStatus.textContent = 'Local';
+      }
+    }
+
+    // Load weights from API or localStorage
+    async function loadWeights() {
+      if (useAPI) {
+        try {
+          const response = await fetch(`${API_BASE}/weight`);
+          if (response.ok) {
+            const data = await response.json();
+            weights = Array.isArray(data) ? data : (data.weights || []);
+            // Sync to localStorage as backup
+            saveToLocalStorage();
+            return;
+          }
+        } catch (e) {
+          console.log('API fetch failed, falling back to localStorage');
+        }
+      }
+      
+      // Fallback to localStorage
+      const stored = localStorage.getItem(STORAGE_KEY);
+      weights = stored ? JSON.parse(stored) : [];
+    }
+
+    // Save to localStorage
+    function saveToLocalStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(weights));
+    }
+
+    // Save weight entry
+    async function saveWeight(weight) {
+      const entry = {
+        id: Date.now(),
+        weight: parseFloat(weight),
+        date: new Date().toISOString(),
+        dateFormatted: formatDate(new Date())
+      };
+
+      if (useAPI) {
+        try {
+          const response = await fetch(`${API_BASE}/weight`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(entry)
+          });
+          
+          if (response.ok) {
+            weights.unshift(entry);
+            saveToLocalStorage();
+            return true;
+          }
+        } catch (e) {
+          console.log('API save failed, saving locally');
+        }
+      }
+
+      // Save locally
+      weights.unshift(entry);
+      saveToLocalStorage();
+      return true;
+    }
+
+    // Format date
+    function formatDate(date) {
+      const options = { month: 'short', day: 'numeric', year: 'numeric' };
+      return date.toLocaleDateString('en-US', options);
+    }
+
+    // Update stats display
+    function updateStats() {
+      if (weights.length === 0) {
+        currentWeightEl.textContent = '--';
+        trendIndicatorEl.textContent = '--';
+        totalChangeEl.textContent = '--';
+        return;
+      }
+
+      const current = weights[0].weight;
+      currentWeightEl.textContent = `${current}`;
+
+      // Trend (compare last 3 entries)
+      if (weights.length >= 2) {
+        const prev = weights[1].weight;
+        const diff = current - prev;
+        
+        if (diff > 0) {
+          trendIndicatorEl.innerHTML = `↑ <span class="trend-arrow"></span>`;
+          trendIndicatorEl.className = 'stat-value negative';
+        } else if (diff < 0) {
+          trendIndicatorEl.innerHTML = `↓ <span class="trend-arrow"></span>`;
+          trendIndicatorEl.className = 'stat-value positive';
+        } else {
+          trendIndicatorEl.innerHTML = `→`;
+          trendIndicatorEl.className = 'stat-value';
+        }
+      } else {
+        trendIndicatorEl.textContent = '—';
+        trendIndicatorEl.className = 'stat-value';
+      }
+
+      // Total change from first entry
+      if (weights.length >= 2) {
+        const first = weights[weights.length - 1].weight;
+        const change = current - first;
+        const sign = change >= 0 ? '+' : '';
+        totalChangeEl.textContent = `${sign}${change.toFixed(1)}`;
+        
+        if (change < 0) {
+          totalChangeEl.className = 'stat-value positive';
+        } else if (change > 0) {
+          totalChangeEl.className = 'stat-value negative';
+        } else {
+          totalChangeEl.className = 'stat-value';
+        }
+      } else {
+        totalChangeEl.textContent = '0';
+        totalChangeEl.className = 'stat-value';
+      }
+    }
+
+    // Render history list
+    function renderHistory() {
+      if (weights.length === 0) {
+        historyList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🌌</div>
+            <div>No entries yet. Start your journey!</div>
+          </div>
+        `;
+        return;
+      }
+
+      const last10 = weights.slice(0, 10);
+      
+      historyList.innerHTML = last10.map((entry, index) => {
+        let changeHTML = '';
+        
+        if (index < weights.length - 1) {
+          const nextEntry = weights[index + 1];
+          const change = entry.weight - nextEntry.weight;
+          
+          if (change > 0) {
+            changeHTML = `<span class="history-change up">+${change.toFixed(1)}</span>`;
+          } else if (change < 0) {
+            changeHTML = `<span class="history-change down">${change.toFixed(1)}</span>`;
+          } else {
+            changeHTML = `<span class="history-change same">0</span>`;
+          }
+        }
+
+        return `
+          <div class="history-item" style="animation-delay: ${index * 0.05}s">
+            <span class="history-date">${entry.dateFormatted || formatDate(new Date(entry.date))}</span>
+            <div class="history-weight">
+              <span class="history-value">${entry.weight} lbs</span>
+              ${changeHTML}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Show toast notification
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // Handle submit
+    async function handleSubmit() {
+      const value = weightInput.value.trim();
+      
+      if (!value || isNaN(parseFloat(value))) {
+        showToast('Please enter a valid weight');
+        weightInput.focus();
+        return;
+      }
+
+      const weight = parseFloat(value);
+      
+      if (weight <= 0 || weight > 999) {
+        showToast('Weight must be between 0 and 999 lbs');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '...';
+
+      await saveWeight(weight);
+      
+      renderHistory();
+      updateStats();
+      
+      weightInput.value = '';
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Log 🚀';
+      
+      showToast('Weight logged! 🌟');
+    }
+
+    // Event listeners
+    submitBtn.addEventListener('click', handleSubmit);
+    
+    weightInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        handleSubmit();
+      }
+    });
+
+    // Initialize on load
+    init();
+  </script>
+</body>
+</html>

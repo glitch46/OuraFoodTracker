@@ -1,0 +1,25 @@
+/* Mobile: Stack macro cards */
+@media (max-width: 1200px) {.macro-dashboard { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 768px) { 
+ .macro-dashboard { grid-template-columns: 1fr; }
+ .meals-grid { grid-template-columns: 1fr; }
+  header { flex-direction: column; gap: 20px; }
+ .orbital-ring { width: 120px; height: 120px; }
+ .orbital-value { font-size: 24px; }
+}
+
+/* Touch-friendly buttons */
+button,.meal-card { min-height: 44px; }
+
+/* Smooth animations */
+.macro-card,.meal-card { 
+  transition: transform 0.3s, box-shadow 0.3s; 
+}
+
+/* Loading skeleton */
+.skeleton { 
+  background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kanban CORS Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1a1a2e;
+            color: #0f0;
+            padding: 20px;
+        }
+        .test {
+            background: #0f3460;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success { color: #0f0; }
+        .error { color: #f00; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Kanban Server Connection Test</h1>
+
+    <div class="test">
+        <h3>Test 1: Health Check</h3>
+        <p id="health">Testing...</p>
+    </div>
+
+    <div class="test">
+        <h3>Test 2: API Connection (with auth)</h3>
+        <p id="api">Testing...</p>
+    </div>
+
+    <div class="test">
+        <h3>Test 3: Fetch Tasks</h3>
+        <pre id="tasks">Testing...</pre>
+    </div>
+
+    <script>
+        // Test 1: Health check
+        fetch('http://localhost:3000/health')
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('health').innerHTML =
+                    '<span class="success">✅ SUCCESS: ' + data.message + '</span>';
+            })
+            .catch(err => {
+                document.getElementById('health').innerHTML =
+                    '<span class="error">❌ FAILED: ' + err.message + '</span>';
+            });
+
+        // Test 2: API with auth
+        fetch('http://localhost:3000/api/v1/tasks', {
+            headers: {
+                'Authorization': 'Bearer 8b985ef0af7a5ef3a880afa2f098089a77bbcae07f3b46ab'
+            }
+        })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('api').innerHTML =
+                    '<span class="success">✅ SUCCESS: Connected to API</span>';
+
+                document.getElementById('tasks').innerHTML =
+                    '<span class="success">✅ SUCCESS: Loaded ' + data.tasks.length + ' tasks\n\n' +
+                    'Stats: ' + JSON.stringify(data.stats, null, 2) + '</span>';
+            })
+            .catch(err => {
+                document.getElementById('api').innerHTML =
+                    '<span class="error">❌ FAILED: ' + err.message + '</span>';
+                document.getElementById('tasks').innerHTML =
+                    '<span class="error">❌ FAILED: ' + err.message + '</span>';
+            });
+    </script>
+</body>
+</html>

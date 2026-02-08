@@ -1,0 +1,58 @@
+📅 Scheduled Oura sync at 11:55 PM daily
+
+🎉 Chad's Calorie Confessional Server Started!
+=====================================
+📡 Local: http://localhost:3001
+📱 Network: http://192.168.1.253:3001
+=====================================
+
+2026-02-06T03:12:30.704Z - POST /api/v1/entries/2026-02-05
+2026-02-06T03:13:38.060Z - GET /api/v1/entries/2026-02-05
+2026-02-06T03:13:38.095Z - GET /api/health
+2026-02-06T03:21:21.753Z - GET /
+2026-02-06T03:21:21.870Z - GET /api/v1/entries/2026-02-05
+2026-02-06T03:21:21.884Z - GET /api/v1/oura/2026-02-05
+2026-02-06T03:21:21.888Z - GET /api/v1/food-history
+2026-02-06T03:21:21.897Z - GET /api/v1/oura/2026-02-05/workouts
+2026-02-06T03:21:35.064Z - POST /api/v1/entries/2026-02-05
+2026-02-06T03:21:35.135Z - GET /api/v1/entries/2026-02-05
+2026-02-06T03:21:35.142Z - GET /api/v1/oura/2026-02-05
+2026-02-06T03:21:35.143Z - GET /api/v1/food-history
+2026-02-06T03:21:35.149Z - GET /api/v1/oura/2026-02-05/workouts
+2026-02-06T03:22:00.622Z - GET /
+2026-02-06T03:22:00.673Z - GET /api/v1/entries/2026-02-05
+2026-02-06T03:22:00.675Z - GET /api/v1/food-history
+2026-02-06T03:22:00.682Z - GET /api/v1/oura/2026-02-05
+2026-02-06T03:22:00.693Z - GET /api/v1/oura/2026-02-05/workouts
+⏰ Running scheduled Oura sync at 11:55 PM...
+✅ Oura sync output: 🔄 Starting Oura Ring sync...
+📅 Target date: 2026-02-05
+Syncing daily scores for 2026-02-05...
+✅ Daily scores synced: R=82 S=89 A=93 Steps=7711 ActiveCal=760
+Syncing workouts for 2026-02-05...
+No workouts found for this date
+✅ Oura sync complete!
+
+2026-02-06T12:39:30.161Z - GET /api/v1/entries/2026-02-06
+2026-02-06T12:39:30.178Z - GET /api/v1/oura/2026-02-06
+2026-02-06T12:39:30.183Z - GET /api/v1/oura/2026-02-06/workouts
+2026-02-06T12:39:32.380Z - GET /
+2026-02-06T12:39:32.486Z - GET /api/v1/entries/2026-02-06
+2026-02-06T12:39:32.495Z - GET /api/v1/food-history
+2026-02-06T12:39:32.495Z - GET /api/v1/oura/2026-02-06
+2026-02-06T12:39:32.501Z - GET /api/v1/oura/2026-02-06/workouts
+2026-02-06T12:39:34.839Z - GET /
+2026-02-06T12:39:34.881Z - GET /api/v1/entries/2026-02-06
+2026-02-06T12:39:34.883Z - GET /api/v1/food-history
+2026-02-06T12:39:34.889Z - GET /api/v1/oura/2026-02-06
+2026-02-06T12:39:34.896Z - GET /api/v1/oura/2026-02-06/workouts
+2026-02-06T12:40:12.346Z - GET /designs/mockup_animated_v1.html
+2026-02-06T12:41:54.264Z - GET /mockup_animated_v1.html
+2026-02-06T12:41:56.790Z - GET /mockup_animated_v1.html
+2026-02-06T12:41:58.275Z - GET /mockup_animated_v1.html
+2026-02-06T12:41:58.680Z - GET /mockup_animated_v1.html
+2026-02-06T12:41:58.858Z - GET /mockup_animated_v1.html
+2026-02-06T12:42:17.008Z - GET /mockup_animated_v2.html
+2026-02-06T12:42:23.643Z - GET /mockup_animated_v2.html
+2026-02-06T12:42:59.783Z - GET /designs/mockup_animated_v2.html
+2026-02-06T12:45:39.051Z - GET /mockup_v1

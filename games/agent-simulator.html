@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Orchestrator Simulator | Resource Management Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1f2937;
+            --accent: #00d4aa;
+            --accent-glow: rgba(0, 212, 170, 0.2);
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #22c55e;
+            --info: #3b82f6;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: rgba(255,255,255,0.1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        h1 { font-size: 28px; margin-bottom: 8px; }
+        .subtitle { color: var(--text-secondary); }
+        
+        .resources-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .resource {
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        
+        .resource-icon { font-size: 24px; margin-bottom: 5px; }
+        .resource-value { font-size: 24px; font-weight: 700; }
+        .resource-label { font-size: 12px; color: var(--text-muted); }
+        .resource.warning { border-color: var(--warning); }
+        .resource.danger { border-color: var(--danger); }
+        
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+        
+        @media (max-width: 900px) {
+            .game-grid { grid-template-columns: 1fr; }
+        }
+        
+        .main-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+        }
+        
+        .mission-board {
+            margin-bottom: 20px;
+        }
+        
+        .panel-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+        
+        .mission {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .mission:hover { border-color: var(--accent); }
+        .mission.selected { border-color: var(--accent); background: rgba(0, 212, 170, 0.05); }
+        .mission.completed { opacity: 0.5; border-color: var(--success); }
+        
+        .mission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .mission-name { font-weight: 600; }
+        .mission-reward { 
+            font-size: 12px; 
+            padding: 2px 8px; 
+            background: rgba(0, 212, 170, 0.2);
+            border-radius: 100px;
+        }
+        
+        .mission-details {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .mission-cost {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            font-size: 12px;
+        }
+        
+        .cost-item { color: var(--text-muted); }
+        .cost-item.warning { color: var(--warning); }
+        .cost-item.danger { color: var(--danger); }
+        
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .sidebar-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+        }
+        
+        .agent-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .agent {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .agent-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .agent-idle { opacity: 0.6; }
+        .agent-working { border: 1px solid var(--accent); }
+        
+        .agent-info { flex: 1; }
+        .agent-name { font-size: 13px; font-weight: 600; }
+        .agent-status { font-size: 11px; color: var(--text-muted); }
+        .agent-task { font-size: 11px; color: var(--accent); }
+        
+        .btn {
+            padding: 12px 24px;
+            background: var(--accent);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+        
+        .log {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .log-entry {
+            padding: 4px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .log-time { color: var(--text-muted); }
+        .log-info { color: var(--info); }
+        .log-success { color: var(--success); }
+        .log-warning { color: var(--warning); }
+        .log-error { color: var(--danger); }
+        
+        .upgrade-card {
+            padding: 12px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .upgrade-name { font-weight: 600; font-size: 13px; }
+        .upgrade-desc { font-size: 12px; color: var(--text-secondary); margin: 4px 0; }
+        .upgrade-cost { font-size: 12px; color: var(--accent); }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        
+        .modal.show { display: flex; }
+        
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            text-align: center;
+        }
+        
+        .modal-emoji { font-size: 48px; margin-bottom: 15px; }
+        .modal-title { font-size: 24px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Agent Orchestrator Simulator</h1>
+            <p class="subtitle">Manage agents, balance resources, complete missions under budget</p>
+        </header>
+
+        <div class="resources-bar">
+            <div class="resource" id="budgetDisplay">
+                <div class="resource-icon">💰</div>
+                <div class="resource-value" id="budget">1000</div>
+                <div class="resource-label">Budget ($)</div>
+            </div>
+            <div class="resource" id="tokensDisplay">
+                <div class="resource-icon">🪙</div>
+                <div class="resource-value" id="tokens">50000</div>
+                <div class="resource-label">API Tokens</div>
+            </div>
+            <div class="resource">
+                <div class="resource-icon">⚡</div>
+                <div class="resource-value" id="agents">3</div>
+                <div class="resource-label">Active Agents</div>
+            </div>
+            <div class="resource">
+                <div class="resource-icon">📊</div>
+                <div class="resource-value" id="reputation">100</div>
+                <div class="resource-label">Reputation</div>
+            </div>
+            <div class="resource">
+                <div class="resource-icon">🏆</div>
+                <div class="resource-value" id="score">0</div>
+                <div class="resource-label">Score</div>
+            </div>
+        </div>
+
+        <div class="game-grid">
+            <div class="main-panel">
+                <div class="mission-board">
+                    <div class="panel-title">🎯 Available Missions</div>
+                    <div id="missionList"></div>
+                </div>
+                
+                <div class="panel-title">📜 Operation Log</div>
+                <div class="log" id="log"></div>
+            </div>
+
+            <div class="sidebar">
+                <div class="sidebar-panel">
+                    <div class="panel-title">👥 Your Agents</div>
+                    <div class="agent-list" id="agentList"></div>
+                    <button class="btn btn-secondary" onclick="hireAgent()" id="hireBtn">Hire Agent ($200)</button>
+                </div>
+
+                <div class="sidebar-panel">
+                    <div class="panel-title">⬆️ Upgrades</div>
+                    <div id="upgradeList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="gameOverModal">
+        <div class="modal-content">
+            <div class="modal-emoji">🏆</div>
+            <div class="modal-title" id="endTitle">Level Complete!</div>
+            <p id="endMessage">You completed all missions!</p>
+            <p>Final Score: <strong id="finalScore">0</strong></p>
+            <button class="btn" onclick="nextLevel()">Next Level →</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let budget = 1000;
+        let tokens = 50000;
+        let reputation = 100;
+        let score = 0;
+        let currentLevel = 1;
+        let selectedMission = null;
+        
+        const agents = [
+            { id: 1, name: 'Agent Alpha', status: 'idle', task: null, efficiency: 1.0 },
+            { id: 2, name: 'Agent Beta', status: 'idle', task: null, efficiency: 1.0 },
+            { id: 3, name: 'Agent Gamma', status: 'idle', task: null, efficiency: 1.0 }
+        ];
+        
+        const missions = [
+            {
+                id: 1,
+                name: 'Web Scraper',
+                desc: 'Scrape product data from e-commerce site',
+                cost: { budget: 50, tokens: 2000, time: 5000 },
+                reward: { budget: 150, reputation: 10, score: 100 },
+                difficulty: 'Easy'
+            },
+            {
+                id: 2,
+                name: 'Code Review',
+                desc: 'Review Pull Request for bugs',
+                cost: { budget: 30, tokens: 1500, time: 3000 },
+                reward: { budget: 100, reputation: 15, score: 80 },
+                difficulty: 'Easy'
+            },
+            {
+                id: 3,
+                name: 'Data Analysis',
+                desc: 'Analyze sales data and generate report',
+                cost: { budget: 100, tokens: 5000, time: 8000 },
+                reward: { budget: 300, reputation: 20, score: 200 },
+                difficulty: 'Medium'
+            },
+            {
+                id: 4,
+                name: 'Content Generator',
+                desc: 'Generate 10 blog posts',
+                cost: { budget: 80, tokens: 8000, time: 10000 },
+                reward: { budget: 250, reputation: 25, score: 250 },
+                difficulty: 'Medium'
+            },
+            {
+                id: 5,
+                name: 'Security Audit',
+                desc: 'Perform penetration testing simulation',
+                cost: { budget: 150, tokens: 6000, time: 12000 },
+                reward: { budget: 400, reputation: 30, score: 350 },
+                difficulty: 'Hard'
+            },
+            {
+                id: 6,
+                name: 'AI Model Training',
+                desc: 'Fine-tune model on custom dataset',
+                cost: { budget: 300, tokens: 15000, time: 20000 },
+                reward: { budget: 800, reputation: 50, score: 600 },
+                difficulty: 'Hard'
+            }
+        ];
+        
+        const upgrades = [
+            {
+                id: 1,
+                name: 'GPT-4 Upgrade',
+                desc: 'Better quality, higher token cost',
+                cost: 500,
+                effect: '2x reward, 2x token cost'
+            },
+            {
+                id: 2,
+                name: 'Parallel Processing',
+                desc: 'Run 2 missions per agent',
+                cost: 800,
+                effect: '2x efficiency'
+            },
+            {
+                id: 3,
+                name: 'Token Optimization',
+                desc: 'Reduce token consumption by 30%',
+                cost: 600,
+                effect: '-30% token cost'
+            }
+        ];
+        
+        let completedMissions = new Set();
+        let activeMissions = new Map();
+        
+        function log(message, type = 'info') {
+            const logEl = document.getElementById('log');
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.innerHTML = `<span class="log-time">[${time}]</span> ${message}`;
+            logEl.insertBefore(entry, logEl.firstChild);
+        }
+        
+        function updateDisplay() {
+            document.getElementById('budget').textContent = budget;
+            document.getElementById('tokens').textContent = tokens.toLocaleString();
+            document.getElementById('agents').textContent = agents.length;
+            document.getElementById('reputation').textContent = reputation;
+            document.getElementById('score').textContent = score;
+            
+            // Visual warnings
+            document.getElementById('budgetDisplay').className = 'resource' + (budget < 100 ? ' danger' : budget < 300 ? ' warning' : '');
+            document.getElementById('tokensDisplay').className = 'resource' + (tokens < 5000 ? ' danger' : tokens < 15000 ? ' warning' : '');
+            
+            document.getElementById('hireBtn').textContent = `Hire Agent ($${200 + (agents.length - 3) * 100})`;
+            document.getElementById('hireBtn').disabled = budget < (200 + (agents.length - 3) * 100);
+        }
+        
+        function renderMissions() {
+            const list = document.getElementById('missionList');
+            list.innerHTML = missions.map(m => {
+                const isCompleted = completedMissions.has(m.id);
+                const isActive = activeMissions.has(m.id);
+                const isSelected = selectedMission === m.id;
+                const canAfford = budget >= m.cost.budget && tokens >= m.cost.tokens;
+                
+                return `
+                    <div class="mission ${isSelected ? 'selected' : ''} ${isCompleted ? 'completed' : ''}" 
+                         onclick="selectMission(${m.id})" 
+                         style="${isActive || isCompleted ? 'pointer-events:none;opacity:0.6;' : ''}">
+                        <div class="mission-header">
+                            <span class="mission-name">${m.name}</span>
+                            <span class="mission-reward">+$${m.reward.budget}</span>
+                        </div>
+                        <div class="mission-details">${m.desc}</div>
+                        <div class="mission-cost">
+                            <span class="cost-item ${!canAfford ? 'danger' : ''}">💰 $${m.cost.budget}</span>
+                            <span class="cost-item ${tokens < m.cost.tokens ? 'danger' : ''}">🪙 ${m.cost.tokens.toLocaleString()}</span>
+                            <span class="cost-item">⏱️ ${(m.cost.time / 1000).toFixed(1)}s</span>
+                            <span style="margin-left:auto;color:var(--text-muted)">${m.difficulty}</span>
+                        </div>
+                        ${isActive ? '<div style="margin-top:8px;color:var(--accent);font-size:12px">🔄 In Progress...</div>' : ''}
+                        ${isCompleted ? '<div style="margin-top:8px;color:var(--success);font-size:12px">✅ Completed</div>' : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function renderAgents() {
+            const list = document.getElementById('agentList');
+            list.innerHTML = agents.map(agent => {
+                const isWorking = agent.status === 'working';
+                return `
+                    <div class="agent ${isWorking ? 'agent-working' : 'agent-idle'}">
+                        <div class="agent-avatar">${isWorking ? '🤖' : '💤'}</div>
+                        <div class="agent-info">
+                            <div class="agent-name">${agent.name}</div>
+                            <div class="agent-status">${isWorking ? 'Working' : 'Idle'}</div>
+                            ${isWorking ? `<div class="agent-task">${agent.task}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function renderUpgrades() {
+            const list = document.getElementById('upgradeList');
+            list.innerHTML = upgrades.map(u => `
+                <div class="upgrade-card">
+                    <div class="upgrade-name">${u.name}</div>
+                    <div class="upgrade-desc">${u.desc}</div>
+                    <div class="upgrade-cost">💰 $${u.cost} — ${u.effect}</div>
+                    <button class="btn btn-secondary" onclick="buyUpgrade(${u.id})" ${budget < u.cost ? 'disabled' : ''}>
+                        Purchase
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        function selectMission(id) {
+            if (completedMissions.has(id) || activeMissions.has(id)) return;
+            selectedMission = id;
+            renderMissions();
+            
+            // Auto-assign if agent available
+            const idleAgent = agents.find(a => a.status === 'idle');
+            if (idleAgent) {
+                startMission(id, idleAgent);
+            } else {
+                log('No idle agents available. Wait for one to finish.', 'warning');
+            }
+        }
+        
+        function startMission(missionId, agent) {
+            const mission = missions.find(m => m.id === missionId);
+            
+            if (budget < mission.cost.budget || tokens < mission.cost.tokens) {
+                log(`Insufficient resources for ${mission.name}`, 'error');
+                return;
+            }
+            
+            // Deduct costs
+            budget -= mission.cost.budget;
+            tokens -= mission.cost.tokens;
+            
+            // Mark agent as working
+            agent.status = 'working';
+            agent.task = mission.name;
+            activeMissions.set(missionId, { agent, mission, startTime: Date.now() });
+            
+            log(`Agent ${agent.name} started: ${mission.name}`, 'info');
+            updateDisplay();
+            renderAgents();
+            renderMissions();
+            
+            // Complete after time
+            setTimeout(() => completeMission(missionId), mission.cost.time);
+        }
+        
+        function completeMission(missionId) {
+            const active = activeMissions.get(missionId);
+            if (!active) return;
+            
+            const { agent, mission } = active;
+            
+            // Rewards
+            budget += mission.reward.budget;
+            reputation += mission.reward.reputation;
+            score += mission.reward.score;
+            
+            // Free agent
+            agent.status = 'idle';
+            agent.task = null;
+            activeMissions.delete(missionId);
+            completedMissions.add(missionId);
+            
+            log(`✅ ${mission.name} complete! +$${mission.reward.budget}`, 'success');
+            
+            updateDisplay();
+            renderAgents();
+            renderMissions();
+            
+            // Check level complete
+            if (completedMissions.size === missions.length) {
+                setTimeout(showVictory, 500);
+            }
+        }
+        
+        function hireAgent() {
+            const cost = 200 + (agents.length - 3) * 100;
+            if (budget < cost) {
+                log('Insufficient budget to hire agent', 'error');
+                return;
+            }
+            
+            budget -= cost;
+            const id = agents.length + 1;
+            agents.push({
+                id,
+                name: `Agent ${String.fromCharCode(65 + id - 1)}`,
+                status: 'idle',
+                task: null,
+                efficiency: 1.0
+            });
+            
+            log(`Hired Agent ${String.fromCharCode(65 + id - 1)}!`, 'success');
+            updateDisplay();
+            renderAgents();
+        }
+        
+        function buyUpgrade(id) {
+            const upgrade = upgrades.find(u => u.id === id);
+            if (budget < upgrade.cost) return;
+            
+            budget -= upgrade.cost;
+            log(`Purchased: ${upgrade.name}`, 'success');
+            
+            // Apply effects
+            if (id === 1) { // GPT-4
+                missions.forEach(m => {
+                    m.reward.budget *= 2;
+                    m.cost.tokens *= 2;
+                });
+            } else if (id === 2) { // Parallel
+                agents.forEach(a => a.efficiency = 2);
+            } else if (id === 3) { // Token optimization
+                missions.forEach(m => m.cost.tokens *= 0.7);
+            }
+            
+            // Remove from list
+            upgrades.splice(upgrades.indexOf(upgrade), 1);
+            updateDisplay();
+            renderUpgrades();
+            renderMissions();
+        }
+        
+        function showVictory() {
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('gameOverModal').classList.add('show');
+        }
+        
+        function nextLevel() {
+            document.getElementById('gameOverModal').classList.remove('show');
+            currentLevel++;
+            
+            // Reset for next level with harder constraints
+            budget = 800;
+            tokens = 40000;
+            completedMissions.clear();
+            activeMissions.clear();
+            agents.forEach(a => { a.status = 'idle'; a.task = null; });
+            
+            // Increase costs for higher difficulty
+            missions.forEach(m => {
+                m.cost.budget = Math.floor(m.cost.budget * 1.2);
+                m.cost.tokens = Math.floor(m.cost.tokens * 1.3);
+            });
+            
+            log(`Level ${currentLevel} started! Costs increased.`, 'info');
+            updateDisplay();
+            renderAgents();
+            renderMissions();
+        }
+        
+        // Passive token regeneration (API rate limiting simulation)
+        setInterval(() => {
+            if (tokens < 100000) {
+                tokens += 100;
+                updateDisplay();
+            }
+        }, 1000);
+        
+        // Initialize
+        updateDisplay();
+        renderMissions();
+        renderAgents();
+        renderUpgrades();
+        log('Welcome to Agent Orchestrator! Select missions to assign to idle agents.', 'info');
+        log('Balance your budget and API tokens. Complete all missions to win!', 'info');
+    </script>
+</body>
+</html>

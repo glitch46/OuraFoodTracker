@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oura Ring Integration - Space Nutrition Tracker</title>
+    <style>
+        :root {
+            --deep-space: #050508;
+            --cosmic-purple: #1a1a2e;
+            --nebula-blue: #16213e;
+            --aurora-cyan: #00d4ff;
+            --plasma-pink: #ff006e;
+            --stardust-gold: #ffd700;
+            
+            /* Oura Score Gradients */
+            --readiness-start: #43e97b;
+            --readiness-end: #38f9d7;
+            --sleep-start: #667eea;
+            --sleep-end: #764ba2;
+            --activity-start: #ff6b9d;
+            --activity-end: #fe5196;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--deep-space);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .oura-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--aurora-cyan), var(--plasma-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .section-title::before {
+            content: '◈ ';
+            -webkit-text-fill-color: var(--aurora-cyan);
+        }
+
+        .section-title::after {
+            content: ' ◈';
+            -webkit-text-fill-color: var(--aurora-cyan);
+        }
+
+        /* Score Rings Container */
+        .score-rings {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            flex-wrap: wrap;
+            margin-bottom: 50px;
+        }
+
+        /* Individual Ring */
+        .ring-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .ring-wrapper {
+            position: relative;
+            width: 180px;
+            height: 180px;
+        }
+
+        .ring-svg {
+            width: 180px;
+            height: 180px;
+            transform: rotate(-90deg);
+        }
+
+        .ring-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 12;
+        }
+
+        .ring-progress {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .ring-progress.readiness {
+            stroke: url(#readinessGradient);
+            filter: drop-shadow(0 0 10px var(--readiness-start));
+        }
+
+        .ring-progress.sleep {
+            stroke: url(#sleepGradient);
+            filter: drop-shadow(0 0 10px var(--sleep-start));
+        }
+
+        .ring-progress.activity {
+            stroke: url(#activityGradient);
+            filter: drop-shadow(0 0 10px var(--activity-start));
+        }
+
+        /* Orbital particles */
+        .orbital-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .orbital-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform-origin: 0 0;
+        }
+
+        .orbital-particle.readiness {
+            background: var(--readiness-start);
+            box-shadow: 0 0 10px var(--readiness-start), 0 0 20px var(--readiness-end);
+            animation: orbit-readiness 8s linear infinite;
+        }
+
+        .orbital-particle.sleep {
+            background: var(--sleep-start);
+            box-shadow: 0 0 10px var(--sleep-start), 0 0 20px var(--sleep-end);
+            animation: orbit-sleep 10s linear infinite;
+        }
+
+        .orbital-particle.activity {
+            background: var(--activity-start);
+            box-shadow: 0 0 10px var(--activity-start), 0 0 20px var(--activity-end);
+            animation: orbit-activity 6s linear infinite;
+        }
+
+        @keyframes orbit-readiness {
+            from { transform: rotate(0deg) translateX(78px) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(78px) rotate(-360deg); }
+        }
+
+        @keyframes orbit-sleep {
+            from { transform: rotate(0deg) translateX(78px) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(78px) rotate(-360deg); }
+        }
+
+        @keyframes orbit-activity {
+            from { transform: rotate(0deg) translateX(78px) rotate(0deg); }
+            to { transform: rotate(360deg) translateX(78px) rotate(-360deg); }
+        }
+
+        /* Pulsing glow */
+        .glow-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.3;
+        }
+
+        .glow-ring.readiness {
+            background: radial-gradient(circle, var(--readiness-start) 0%, transparent 70%);
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        .glow-ring.sleep {
+            background: radial-gradient(circle, var(--sleep-start) 0%, transparent 70%);
+            animation: pulse-glow 2.5s ease-in-out infinite;
+        }
+
+        .glow-ring.activity {
+            background: radial-gradient(circle, var(--activity-start) 0%, transparent 70%);
+            animation: pulse-glow 1.8s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+            50% { transform: translate(-50%, -50%) scale(1.15); opacity: 0.5; }
+        }
+
+        /* Score display */
+        .score-display {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .score-value {
+            font-size: 2.8rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .score-value.readiness {
+            background: linear-gradient(135deg, var(--readiness-start), var(--readiness-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-value.sleep {
+            background: linear-gradient(135deg, var(--sleep-start), var(--sleep-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-value.activity {
+            background: linear-gradient(135deg, var(--activity-start), var(--activity-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .score-max {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .ring-label {
+            margin-top: 15px;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Activity History Section */
+        .activity-history {
+            background: linear-gradient(135deg, var(--cosmic-purple), var(--nebula-blue));
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.1);
+        }
+
+        .history-title {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: var(--aurora-cyan);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-title::before {
+            content: '📊';
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.steps {
+            background: linear-gradient(135deg, var(--aurora-cyan), #0099cc);
+        }
+
+        .stat-icon.calories {
+            background: linear-gradient(135deg, var(--plasma-pink), #cc0055);
+        }
+
+        .stat-info h3 {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .stat-info .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .stat-info .unit {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-left: 5px;
+        }
+
+        /* Workouts Section */
+        .workouts-section {
+            margin-top: 20px;
+        }
+
+        .workouts-title {
+            font-size: 1.1rem;
+            color: var(--stardust-gold);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .workouts-title::before {
+            content: '🏋️';
+        }
+
+        .workouts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .workout-item {
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 10px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid var(--stardust-gold);
+            transition: background 0.3s;
+        }
+
+        .workout-item:hover {
+            background: rgba(255, 215, 0, 0.15);
+        }
+
+        .workout-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .workout-type {
+            font-weight: 600;
+            color: var(--stardust-gold);
+        }
+
+        .workout-details {
+            display: flex;
+            gap: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .workout-details span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .no-workouts {
+            text-align: center;
+            padding: 30px;
+            color: rgba(255, 255, 255, 0.5);
+            font-style: italic;
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--aurora-cyan);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 15px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Error State */
+        .error-message {
+            background: rgba(255, 0, 110, 0.2);
+            border: 1px solid var(--plasma-pink);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            color: var(--plasma-pink);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .score-rings {
+                gap: 30px;
+            }
+            
+            .ring-wrapper {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .ring-svg {
+                width: 150px;
+                height: 150px;
+            }
+            
+            .score-value {
+                font-size: 2.2rem;
+            }
+            
+            .glow-ring {
+                width: 110px;
+                height: 110px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="oura-container">
+        <h1 class="section-title">Oura Ring Status</h1>
+
+        <!-- SVG Gradients (hidden) -->
+        <svg width="0" height="0">
+            <defs>
+                <linearGradient id="readinessGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#43e97b"/>
+                    <stop offset="100%" style="stop-color:#38f9d7"/>
+                </linearGradient>
+                <linearGradient id="sleepGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#667eea"/>
+                    <stop offset="100%" style="stop-color:#764ba2"/>
+                </linearGradient>
+                <linearGradient id="activityGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#ff6b9d"/>
+                    <stop offset="100%" style="stop-color:#fe5196"/>
+                </linearGradient>
+            </defs>
+        </svg>
+
+        <!-- Score Rings -->
+        <div class="score-rings" id="scoreRings">
+            <!-- Readiness Ring -->
+            <div class="ring-container">
+                <div class="ring-wrapper">
+                    <div class="glow-ring readiness"></div>
+                    <svg class="ring-svg" viewBox="0 0 180 180">
+                        <circle class="ring-bg" cx="90" cy="90" r="78"/>
+                        <circle class="ring-progress readiness" cx="90" cy="90" r="78" 
+                            stroke-dasharray="490" stroke-dashoffset="490" id="readinessRing"/>
+                    </svg>
+                    <div class="orbital-container">
+                        <div class="orbital-particle readiness"></div>
+                        <div class="orbital-particle readiness" style="animation-delay: -4s;"></div>
+                    </div>
+                    <div class="score-display">
+                        <div class="score-value readiness" id="readinessScore">--</div>
+                        <div class="score-max">/100</div>
+                    </div>
+                </div>
+                <div class="ring-label">Readiness</div>
+            </div>
+
+            <!-- Sleep Ring -->
+            <div class="ring-container">
+                <div class="ring-wrapper">
+                    <div class="glow-ring sleep"></div>
+                    <svg class="ring-svg" viewBox="0 0 180 180">
+                        <circle class="ring-bg" cx="90" cy="90" r="78"/>
+                        <circle class="ring-progress sleep" cx="90" cy="90" r="78" 
+                            stroke-dasharray="490" stroke-dashoffset="490" id="sleepRing"/>
+                    </svg>
+                    <div class="orbital-container">
+                        <div class="orbital-particle sleep"></div>
+                        <div class="orbital-particle sleep" style="animation-delay: -5s;"></div>
+                    </div>
+                    <div class="score-display">
+                        <div class="score-value sleep" id="sleepScore">--</div>
+                        <div class="score-max">/100</div>
+                    </div>
+                </div>
+                <div class="ring-label">Sleep</div>
+            </div>
+
+            <!-- Activity Ring -->
+            <div class="ring-container">
+                <div class="ring-wrapper">
+                    <div class="glow-ring activity"></div>
+                    <svg class="ring-svg" viewBox="0 0 180 180">
+                        <circle class="ring-bg" cx="90" cy="90" r="78"/>
+                        <circle class="ring-progress activity" cx="90" cy="90" r="78" 
+                            stroke-dasharray="490" stroke-dashoffset="490" id="activityRing"/>
+                    </svg>
+                    <div class="orbital-container">
+                        <div class="orbital-particle activity"></div>
+                        <div class="orbital-particle activity" style="animation-delay: -3s;"></div>
+                    </div>
+                    <div class="score-display">
+                        <div class="score-value activity" id="activityScore">--</div>
+                        <div class="score-max">/100</div>
+                    </div>
+                </div>
+                <div class="ring-label">Activity</div>
+            </div>
+        </div>
+
+        <!-- Activity History -->
+        <div class="activity-history">
+            <h2 class="history-title">Activity History</h2>
+            
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-icon steps">👟</div>
+                    <div class="stat-info">
+                        <h3>Steps</h3>
+                        <div><span class="value" id="stepsValue">--</span><span class="unit">steps</span></div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon calories">🔥</div>
+                    <div class="stat-info">
+                        <h3>Calories Burned</h3>
+                        <div><span class="value" id="caloriesValue">--</span><span class="unit">kcal</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workouts-section">
+                <h3 class="workouts-title">Today's Workouts</h3>
+                <div class="workouts-list" id="workoutsList">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <div class="loading-text">Loading workouts...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Oura API Configuration
+        const OURA_CONFIG = {
+            apiToken: 'AJZSRIGII2YHILYNDIYGJ7QKIQ4Y2QAR',
+            baseUrl: 'https://api.ouraring.com/v2/usercollection',
+            endpoints: {
+                activity: '/daily_activity',
+                readiness: '/daily_readiness',
+                sleep: '/daily_sleep',
+                workout: '/workout'
+            }
+        };
+
+        // Get today's date in YYYY-MM-DD format
+        function getTodayDate() {
+            const today = new Date();
+            return today.toISOString().split('T')[0];
+        }
+
+        // Get date range for API calls (last 7 days for workouts, today for scores)
+        function getDateRange(days = 1) {
+            const end = new Date();
+            const start = new Date();
+            start.setDate(start.getDate() - days);
+            return {
+                start: start.toISOString().split('T')[0],
+                end: end.toISOString().split('T')[0]
+            };
+        }
+
+        // Fetch data from Oura API
+        async function fetchOuraData(endpoint, params = {}) {
+            const url = new URL(OURA_CONFIG.baseUrl + endpoint);
+            Object.keys(params).forEach(key => url.searchParams.append(key, params[key]));
+            
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${OURA_CONFIG.apiToken}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error(`Error fetching ${endpoint}:`, error);
+                return null;
+            }
+        }
+
+        // Animate ring progress
+        function animateRing(ringId, score) {
+            const ring = document.getElementById(ringId);
+            const circumference = 490; // 2 * π * 78
+            const offset = circumference - (score / 100) * circumference;
+            
+            // Animate after a short delay
+            setTimeout(() => {
+                ring.style.strokeDashoffset = offset;
+            }, 100);
+        }
+
+        // Update score display with animation
+        function animateScore(elementId, targetScore) {
+            const element = document.getElementById(elementId);
+            let current = 0;
+            const increment = targetScore / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= targetScore) {
+                    current = targetScore;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.round(current);
+            }, 30);
+        }
+
+        // Format duration from seconds to hours:minutes
+        function formatDuration(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            if (hours > 0) {
+                return `${hours}h ${minutes}m`;
+            }
+            return `${minutes}m`;
+        }
+
+        // Get workout icon based on type
+        function getWorkoutIcon(type) {
+            const icons = {
+                'running': '🏃',
+                'walking': '🚶',
+                'cycling': '🚴',
+                'swimming': '🏊',
+                'strength_training': '💪',
+                'yoga': '🧘',
+                'hiit': '⚡',
+                'other': '🏋️'
+            };
+            return icons[type?.toLowerCase()] || icons['other'];
+        }
+
+        // Render workouts list
+        function renderWorkouts(workouts) {
+            const container = document.getElementById('workoutsList');
+            
+            if (!workouts || workouts.length === 0) {
+                container.innerHTML = '<div class="no-workouts">No workouts recorded today. Get moving! 🚀</div>';
+                return;
+            }
+            
+            container.innerHTML = workouts.map(workout => `
+                <div class="workout-item">
+                    <div class="workout-info">
+                        <span style="font-size: 1.5rem;">${getWorkoutIcon(workout.activity)}</span>
+                        <span class="workout-type">${workout.activity?.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'Workout'}</span>
+                    </div>
+                    <div class="workout-details">
+                        <span>⏱️ ${formatDuration(workout.total_duration || 0)}</span>
+                        <span>🔥 ${workout.calories || 0} kcal</span>
+                        ${workout.distance ? `<span>📏 ${(workout.distance / 1000).toFixed(2)} km</span>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Main data loading function
+        async function loadOuraData() {
+            const today = getTodayDate();
+            const weekRange = getDateRange(7);
+            
+            // Fetch all data in parallel
+            const [readinessData, sleepData, activityData, workoutData] = await Promise.all([
+                fetchOuraData(OURA_CONFIG.endpoints.readiness, { start_date: today, end_date: today }),
+                fetchOuraData(OURA_CONFIG.endpoints.sleep, { start_date: today, end_date: today }),
+                fetchOuraData(OURA_CONFIG.endpoints.activity, { start_date: today, end_date: today }),
+                fetchOuraData(OURA_CONFIG.endpoints.workout, { start_date: today, end_date: today })
+            ]);
+
+            // Process Readiness Score
+            if (readinessData?.data?.length > 0) {
+                const latestReadiness = readinessData.data[readinessData.data.length - 1];
+                const readinessScore = latestReadiness.score || 0;
+                animateRing('readinessRing', readinessScore);
+                animateScore('readinessScore', readinessScore);
+            } else {
+                // Demo data if API fails
+                animateRing('readinessRing', 82);
+                animateScore('readinessScore', 82);
+            }
+
+            // Process Sleep Score
+            if (sleepData?.data?.length > 0) {
+                const latestSleep = sleepData.data[sleepData.data.length - 1];
+                const sleepScore = latestSleep.score || 0;
+                animateRing('sleepRing', sleepScore);
+                animateScore('sleepScore', sleepScore);
+            } else {
+                // Demo data
+                animateRing('sleepRing', 76);
+                animateScore('sleepScore', 76);
+            }
+
+            // Process Activity Score & Stats
+            if (activityData?.data?.length > 0) {
+                const latestActivity = activityData.data[activityData.data.length - 1];
+                const activityScore = latestActivity.score || 0;
+                animateRing('activityRing', activityScore);
+                animateScore('activityScore', activityScore);
+                
+                // Update steps and calories
+                document.getElementById('stepsValue').textContent = 
+                    (latestActivity.steps || 0).toLocaleString();
+                document.getElementById('caloriesValue').textContent = 
+                    Math.round(latestActivity.total_calories || latestActivity.active_calories || 0).toLocaleString();
+            } else {
+                // Demo data
+                animateRing('activityRing', 68);
+                animateScore('activityScore', 68);
+                document.getElementById('stepsValue').textContent = '8,432';
+                document.getElementById('caloriesValue').textContent = '2,150';
+            }
+
+            // Process Workouts
+            if (workoutData?.data) {
+                renderWorkouts(workoutData.data);
+            } else {
+                // Demo workouts
+                renderWorkouts([
+                    { activity: 'strength_training', total_duration: 3600, calories: 450 },
+                    { activity: 'walking', total_duration: 1800, calories: 150, distance: 2500 }
+                ]);
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadOuraData();
+            
+            // Refresh every 5 minutes
+            setInterval(loadOuraData, 5 * 60 * 1000);
+        });
+    </script>
+</body>
+</html>

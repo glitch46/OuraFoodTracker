@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chad's Calorie Confessional — Desktop Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-0: #0a0f1a;
+  --bg-1: #0b1220;
+  --bg-2: #121a2e;
+  --bg-3: #1a2540;
+  --card: rgba(26, 37, 64, 0.8);
+  --stroke: rgba(255,255,255,0.06);
+  --text: #ffffff;
+  --muted: #94a3b8;
+  --muted-2: #64748b;
+  --blue: #3b82f6;
+  --blue-2: #60a5fa;
+  --green: #22c55e;
+  --orange: #f59e0b;
+  --pink: #ec4899;
+  --teal: #06b6d4;
+  --violet: #8b5cf6;
+  --gold: #f59e0b;
+  --shadow: 0 20px 60px rgba(2,6,23,.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: var(--text);
+  background: radial-gradient(ellipse at 20% 10%, rgba(59,130,246,0.16) 0%, transparent 50%),
+              radial-gradient(ellipse at 85% 90%, rgba(37,99,235,0.12) 0%, transparent 55%),
+              linear-gradient(180deg, var(--bg-0), var(--bg-1));
+}
+.frame {
+  width: 1440px;
+  min-height: 900px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.brand {
+  display:flex; align-items:center; gap:14px;
+}
+.brand-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display:grid; place-items:center;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  font-size: 26px;
+}
+.brand h1 {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 22px; margin: 0;
+}
+.tabs {
+  display:flex; gap:8px; padding:6px; border-radius:999px; background: var(--bg-2);
+}
+.tab {
+  padding: 10px 18px; border-radius:999px; color: var(--muted);
+  font-size: 13px; font-weight: 600;
+}
+.tab.active { background: var(--blue); color: #fff; box-shadow: 0 8px 24px rgba(59,130,246,.4); }
+
+.date-row {
+  display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom: 18px;
+}
+.date-btn {
+  width: 46px; height: 46px; border-radius: 12px; background: var(--blue);
+  display:grid; place-items:center; font-size: 20px; font-weight: 700;
+}
+.date-pill {
+  padding: 12px 22px; background: var(--bg-2); border-radius: 12px; font-weight: 600;
+  font-family: "Space Grotesk", sans-serif; font-size: 18px;
+}
+.date-today { font-size: 12px; color: var(--muted); padding-left: 8px; }
+
+.layout {
+  display:grid; grid-template-columns: 1fr 380px; gap: 24px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+
+.section-title {
+  font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.rings {
+  display:grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+}
+.ring {
+  text-align:center;
+}
+.ring svg { transform: rotate(-90deg); }
+.ring-bg { fill:none; stroke: rgba(255,255,255,0.1); stroke-width:8; }
+.ring-fill { fill:none; stroke-width:8; stroke-linecap:round; }
+.ring-value { font-size: 22px; font-weight: 700; }
+.ring-label { font-size: 11px; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+.ring-sub { font-size: 10px; color: var(--muted-2); }
+
+.oura-rings { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+.meal-card { margin-top: 16px; padding: 18px; }
+.meal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom: 8px; }
+.meal-title { font-weight: 700; }
+.add-btn { background: var(--blue); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 12px; }
+
+.side-stack { display:flex; flex-direction:column; gap: 14px; }
+
+.streaks { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.streak-item { background: var(--bg-3); border-radius: 12px; padding: 12px; text-align:center; }
+
+.hydration-row { display:flex; align-items:center; justify-content:space-between; margin-bottom: 10px; }
+.hydration-cups { display:grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.cup { height: 14px; border-radius: 6px; background:#0f1f3a; border:1px solid #0d2340; }
+.cup.filled { background: var(--blue); }
+
+.quick-add { display:flex; flex-direction:column; gap: 10px; }
+.quick-search { background: #0f1f3a; border:1px solid var(--stroke); padding: 10px 12px; border-radius: 10px; color: var(--muted); }
+.quick-tabs { display:flex; gap: 8px; }
+.quick-tab { background: #0f1f3a; color: var(--muted); padding: 6px 10px; border-radius: 8px; font-size: 11px; }
+.quick-tab.active { background: var(--blue); color: #fff; }
+
+.weight-card { display:flex; align-items:center; justify-content:space-between; }
+
+.activities-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.activity { background: var(--bg-3); border-radius: 12px; padding: 14px; text-align:center; }
+
+.footer-title { margin-top: 18px; }
+
+/* Annotation overlay */
+.annotate { position: relative; }
+.note {
+  position: absolute; font-size: 10px; color: #93c5fd; background: rgba(15,23,42,.75);
+  border: 1px dashed rgba(147,197,253,.6); padding: 4px 6px; border-radius: 6px;
+}
+</style>
+</head>
+<body>
+  <div class="frame annotate">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-icon">🥩</div>
+        <div>
+          <h1>Chad's Calorie Confessional</h1>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active">📊 Tracker</div>
+        <div class="tab">📈 Dashboard</div>
+        <div class="tab">🍽️ Templates</div>
+      </div>
+    </div>
+
+    <div class="date-row">
+      <div class="date-btn">←</div>
+      <div class="date-pill">Wednesday, February 4, 2026</div>
+      <div class="date-btn">→</div>
+      <div class="date-today">Today</div>
+    </div>
+
+    <div class="layout">
+      <div>
+        <div class="card">
+          <div class="section-title">Daily Progress</div>
+          <div class="rings">
+            <div class="ring">
+              <svg width="110" height="110" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="45" />
+                <circle class="ring-fill" cx="50" cy="50" r="45" style="stroke: var(--blue); stroke-dasharray:283; stroke-dashoffset:70;" />
+              </svg>
+              <div class="ring-value" style="color: var(--blue)">1,980</div>
+              <div class="ring-label">Calories</div>
+              <div class="ring-sub">/ 3100</div>
+            </div>
+            <div class="ring">
+              <svg width="110" height="110" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="45" />
+                <circle class="ring-fill" cx="50" cy="50" r="45" style="stroke: var(--green); stroke-dasharray:283; stroke-dashoffset:110;" />
+              </svg>
+              <div class="ring-value" style="color: var(--green)">162</div>
+              <div class="ring-label">Protein</div>
+              <div class="ring-sub">/ 190g</div>
+            </div>
+            <div class="ring">
+              <svg width="110" height="110" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="45" />
+                <circle class="ring-fill" cx="50" cy="50" r="45" style="stroke: var(--orange); stroke-dasharray:283; stroke-dashoffset:120;" />
+              </svg>
+              <div class="ring-value" style="color: var(--orange)">210</div>
+              <div class="ring-label">Carbs</div>
+              <div class="ring-sub">/ 330g</div>
+            </div>
+            <div class="ring">
+              <svg width="110" height="110" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="45" />
+                <circle class="ring-fill" cx="50" cy="50" r="45" style="stroke: var(--pink); stroke-dasharray:283; stroke-dashoffset:160;" />
+              </svg>
+              <div class="ring-value" style="color: var(--pink)">76</div>
+              <div class="ring-label">Fat</div>
+              <div class="ring-sub">/ 95g</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="section-title">Oura Ring Scores</div>
+          <div class="oura-rings">
+            <div class="ring">
+              <svg width="110" height="110" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="45" />
+                <circle class="ring-fill" cx="50" cy="50" r="45" style="stroke: var(--violet); stroke-dasharray:283; stroke-dashoffset:90;" />
+              </svg>
+              <div class="ring-value" style="color: var(--violet)">63</div>
+              <div class="ring-label">Readiness</div>
+            </div>
+            <div class="ring">
+              <svg width="110" height="110" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="45" />
+                <circle class="ring-fill" cx="50" cy="50" r="45" style="stroke: var(--orange); stroke-dasharray:283; stroke-dashoffset:70;" />
+              </svg>
+              <div class="ring-value" style="color: var(--orange)">78</div>
+              <div class="ring-label">Activity</div>
+            </div>
+            <div class="ring">
+              <svg width="110" height="110" viewBox="0 0 100 100">
+                <circle class="ring-bg" cx="50" cy="50" r="45" />
+                <circle class="ring-fill" cx="50" cy="50" r="45" style="stroke: var(--teal); stroke-dasharray:283; stroke-dashoffset:60;" />
+              </svg>
+              <div class="ring-value" style="color: var(--teal)">85</div>
+              <div class="ring-label">Sleep</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card meal-card">
+          <div class="meal-header">
+            <div class="meal-title">🌅 Breakfast</div>
+            <div class="add-btn">+ Add</div>
+          </div>
+          <div style="color: var(--muted); font-size: 12px; text-align:center; padding: 18px 0;">No entries yet</div>
+        </div>
+        <div class="card meal-card">
+          <div class="meal-header">
+            <div class="meal-title">☀️ Lunch</div>
+            <div class="add-btn">+ Add</div>
+          </div>
+          <div style="color: var(--muted); font-size: 12px; text-align:center; padding: 18px 0;">No entries yet</div>
+        </div>
+        <div class="card meal-card">
+          <div class="meal-header">
+            <div class="meal-title">🌙 Dinner</div>
+            <div class="add-btn">+ Add</div>
+          </div>
+          <div style="color: var(--muted); font-size: 12px; text-align:center; padding: 18px 0;">No entries yet</div>
+        </div>
+        <div class="card meal-card">
+          <div class="meal-header">
+            <div class="meal-title">🍿 Snacks</div>
+            <div class="add-btn">+ Add</div>
+          </div>
+          <div style="color: var(--muted); font-size: 12px; text-align:center; padding: 18px 0;">No entries yet</div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="section-title">Today’s Activities</div>
+          <div class="activities-grid">
+            <div class="activity"><div style="color:var(--blue); font-weight:700; font-size:18px;">12,428</div><div class="ring-label">Steps</div></div>
+            <div class="activity"><div style="color:var(--orange); font-weight:700; font-size:18px;">810</div><div class="ring-label">Active Calories</div></div>
+            <div class="activity"><div style="color:var(--green); font-weight:700; font-size:18px;">2,984</div><div class="ring-label">Total Calories</div></div>
+          </div>
+          <div class="footer-title section-title">Workouts</div>
+          <div class="card" style="background: var(--bg-3); margin-top: 8px;">
+            <div style="display:flex; justify-content:space-between;">
+              <div>
+                <div style="font-weight:600;">Outdoor Run</div>
+                <div style="color: var(--muted); font-size: 11px;">7:12 AM</div>
+              </div>
+              <div style="color: var(--muted); font-size: 11px;">42 min</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-stack">
+        <div class="card">
+          <div class="section-title">Streaks</div>
+          <div class="streaks">
+            <div class="streak-item"><div style="font-weight:700; font-size:18px;">0</div><div class="ring-label">Both</div></div>
+            <div class="streak-item"><div style="font-weight:700; font-size:18px;">0</div><div class="ring-label">Calories</div></div>
+            <div class="streak-item"><div style="font-weight:700; font-size:18px;">0</div><div class="ring-label">Protein</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hydration-row">
+            <div class="section-title" style="margin:0;">Hydration</div>
+            <div style="color: var(--muted); font-size: 12px;">0 / 8 cups</div>
+          </div>
+          <div class="hydration-cups">
+            <div class="cup filled"></div><div class="cup"></div><div class="cup"></div><div class="cup"></div>
+            <div class="cup"></div><div class="cup"></div><div class="cup"></div><div class="cup"></div>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <div class="tab" style="flex:1; text-align:center;">+1 Cup</div>
+            <div class="tab" style="flex:1; text-align:center;">+2 Cups</div>
+            <div class="tab" style="flex:1; text-align:center;">+3 Cups</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Quick Add</div>
+          <input class="quick-search" value="Search foods..." />
+          <div class="quick-tabs">
+            <div class="quick-tab active">All</div>
+            <div class="quick-tab">Breakfast</div>
+            <div class="quick-tab">Lunch</div>
+            <div class="quick-tab">Dinner</div>
+            <div class="quick-tab">Snacks</div>
+          </div>
+        </div>
+
+        <div class="card weight-card">
+          <div>
+            <div class="section-title" style="margin:0;">Weight</div>
+            <div style="font-size: 20px; font-weight:700;">223.0</div>
+            <div style="color: var(--muted); font-size: 11px;">Not logged today</div>
+          </div>
+          <div class="add-btn">Log</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Annotations -->
+    <div class="note" style="top: 20px; right: 24px;">Max width 1440px • Padding 24px</div>
+    <div class="note" style="top: 68px; left: 88px;">Brand font: Space Grotesk 22px / 700</div>
+    <div class="note" style="top: 150px; left: 520px;">Date pill: 18px, pad 12×22, radius 12</div>
+    <div class="note" style="top: 252px; left: 48px;">Card padding 18px • radius 16px</div>
+    <div class="note" style="top: 260px; left: 630px;">Ring size 110px • stroke 8px</div>
+    <div class="note" style="top: 260px; right: 40px;">Right column width 380px</div>
+  </div>
+</body>
+</html>

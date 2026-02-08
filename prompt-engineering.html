@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Engineering Mastery | AI Tutorial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1f2937;
+            --accent: #00d4aa;
+            --accent-glow: rgba(0, 212, 170, 0.2);
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: rgba(255,255,255,0.1);
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(0, 212, 170, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+        
+        h1 { font-size: 42px; font-weight: 700; margin-bottom: 12px; }
+        
+        .subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .nav-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 60px;
+        }
+        
+        .nav-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .nav-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        
+        .nav-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .nav-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        .section {
+            margin-bottom: 60px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .section:last-child { border-bottom: none; }
+        
+        h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 32px 0 16px;
+            color: var(--accent);
+        }
+        
+        p {
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+        
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .code-block .comment { color: #8b949e; }
+        .code-block .prompt { color: #a5d6ff; }
+        .code-block .output { color: #7ee787; }
+        .code-block .bad { color: #ff7b72; }
+        .code-block .good { color: #7ee787; }
+        
+        .copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 6px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .copy-btn:hover {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 24px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .comparison { grid-template-columns: 1fr; }
+        }
+        
+        .comparison-box {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .comparison-header {
+            padding: 12px 16px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .comparison-header.bad {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+        }
+        
+        .comparison-header.good {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+        }
+        
+        .comparison-body {
+            padding: 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+        
+        .tip {
+            background: rgba(0, 212, 170, 0.08);
+            border-left: 4px solid var(--accent);
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 20px 0;
+        }
+        
+        .tip-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+        
+        .tip p { margin: 0; font-size: 14px; }
+        
+        .template-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+        }
+        
+        .template-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .template-name {
+            font-weight: 600;
+            color: var(--accent);
+        }
+        
+        .tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .tag {
+            padding: 4px 10px;
+            background: var(--bg-card);
+            border-radius: 100px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        
+        .interactive-demo {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+        
+        .demo-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        
+        .demo-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0d1117;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        
+        .demo-output {
+            background: #0d1117;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            min-height: 100px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+        
+        footer {
+            text-align: center;
+            padding-top: 40px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">Tutorial</div>
+            <h1>Prompt Engineering Mastery</h1>
+            <p class="subtitle">Learn to craft prompts that get exactly what you want from AI. From basics to advanced techniques.</p>
+        </header>
+
+        <div class="nav-cards">
+            <div class="nav-card" onclick="document.getElementById('zero-shot').scrollIntoView({behavior: 'smooth'})">
+                <h3>🎯 Zero-Shot vs Few-Shot</h3>
+                <p>With and without examples</p>
+            </div>
+            <div class="nav-card" onclick="document.getElementById('cot').scrollIntoView({behavior: 'smooth'})">
+                <h3>🧠 Chain-of-Thought</h3>
+                <p>Step-by-step reasoning</p>
+            </div>
+            <div class="nav-card" onclick="document.getElementById('system').scrollIntoView({behavior: 'smooth'})">
+                <h3>🎭 System Prompts</h3>
+                <p>Role definition & context</p>
+            </div>
+            <div class="nav-card" onclick="document.getElementById('formatting').scrollIntoView({behavior: 'smooth'})">
+                <h3>📋 Output Formats</h3>
+                <p>JSON, XML, structured data</p>
+            </div>
+            <div class="nav-card" onclick="document.getElementById('templates').scrollIntoView({behavior: 'smooth'})">
+                <h3>📄 Templates</h3>
+                <p>Reusable patterns</p>
+            </div>
+            <div class="nav-card" onclick="document.getElementById('antipatterns').scrollIntoView({behavior: 'smooth'})">
+                <h3>⚠️ Anti-Patterns</h3>
+                <p>Common mistakes to avoid</p>
+            </div>
+        </div>
+
+        <div class="section" id="zero-shot">
+            <h2>🎯 Zero-Shot vs Few-Shot Prompting</h2>
+            
+            <h3>Zero-Shot (No Examples)</h3>
+            <p>Ask the model to perform a task without showing it any examples. Works well for simple, common tasks.</p>
+            
+            <div class="comparison">
+                <div class="comparison-box">
+                    <div class="comparison-header bad">❌ Vague</div>
+                    <div class="comparison-body">Classify this review.</div>
+                </div>
+                <div class="comparison-box">
+                    <div class="comparison-header good">✅ Clear Zero-Shot</div>
+                    <div class="comparison-body">Classify the following movie review as Positive, Negative, or Neutral:
+
+Review: "The cinematography was stunning but the plot made no sense."
+
+Sentiment:</div>
+                </div>
+            </div>
+
+            <h3>Few-Shot (With Examples)</h3>
+            <p>Provide examples of the input/output format you want. Dramatically improves performance on complex or specific tasks.</p>
+            
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Few-Shot Prompting Example</span>
+
+Extract the entities and their types from the text:
+
+<span class="output">Examples:</span>
+
+Text: "Apple is looking at buying U.K. startup for $1 billion"
+Entities: 
+- Apple (Organization)
+- U.K. (Location)
+- $1 billion (Money)
+
+Text: "Jeff Bezos founded Amazon in Seattle"
+Entities:
+- Jeff Bezos (Person)
+- Amazon (Organization)
+- Seattle (Location)
+
+<span class="output">Now extract from:</span>
+
+Text: "Microsoft hired Satya Nadella as CEO in 2014"
+Entities:
+            </div>
+
+            <div class="tip">
+                <div class="tip-header">💡 Pro Tip</div>
+                <p>Use 3-5 examples for most tasks. More examples help with complex patterns but increase token usage. Quality > quantity.</p>
+            </div>
+        </div>
+
+        <div class="section" id="cot">
+            <h2>🧠 Chain-of-Thought Prompting</h2>
+            
+            <p>Make the model show its work. This dramatically improves accuracy on reasoning tasks like math, logic, and analysis.</p>
+            
+            <div class="comparison">
+                <div class="comparison-box">
+                    <div class="comparison-header bad">Direct Answer</div>
+                    <div class="comparison-body">Q: A juggler has 16 balls. Half are golf balls. Half of the golf balls are blue. How many blue golf balls?
+
+A: 4</div>
+                </div>
+                <div class="comparison-box">
+                    <div class="comparison-header good">Chain-of-Thought</div>
+                    <div class="comparison-body">Q: A juggler has 16 balls. Half are golf balls. Half of the golf balls are blue. How many blue golf balls?
+
+A: Let's break this down:
+1. Total balls: 16
+2. Golf balls: 16 ÷ 2 = 8
+3. Blue golf balls: 8 ÷ 2 = 4
+
+So there are 4 blue golf balls.</div>
+                </div>
+            </div>
+
+            <h3>Triggering Chain-of-Thought</h3>
+            
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Simple trigger - add "Let's think step by step"</span>
+
+Solve this problem. <span class="good">Let's think step by step:</span>
+
+<span class="comment"># Or be more explicit</span>
+
+Before giving your final answer, explain your reasoning process. Show your work.
+
+<span class="comment"># For complex analysis</span>
+
+Analyze this code for bugs. For each potential issue:
+1. Describe what the code does
+2. Identify the problem
+3. Explain why it's a problem
+4. Suggest a fix
+            </div>
+
+            <div class="tip">
+                <div class="tip-header">💡 Why It Works</div>
+                <p>Language models generate text left-to-right. By forcing them to articulate reasoning first, they "commit" to a path and catch their own errors before giving a final answer.</p>
+            </div>
+        </div>
+
+        <div class="section" id="system">
+            <h2>🎭 System Prompts & Role Definition</h2>
+            
+            <p>The system prompt sets the context, personality, and constraints for the entire conversation. It's the "stage directions" for the AI.</p>
+            
+            <h3>Effective System Prompt Structure</h3>
+            
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Anatomy of a great system prompt</span>
+
+<span class="output">1. ROLE & PERSONA</span>
+You are a senior Python developer with 10 years of experience.
+You write clean, PEP8-compliant code with comprehensive docstrings.
+
+<span class="output">2. TONE & STYLE</span>
+- Be concise but thorough
+- Explain complex concepts simply
+- Use analogies when helpful
+- Never use jargon without explanation
+
+<span class="output">3. CONSTRAINTS & RULES</span>
+- Always use type hints
+- Include error handling
+- Write unit tests for functions
+- Never use deprecated libraries
+
+<span class="output">4. OUTPUT FORMAT</span>
+Respond with:
+1. Brief explanation (2-3 sentences max)
+2. Code solution in a code block
+3. Usage example if non-obvious
+            </div>
+
+            <h3>Role-Based Prompting Examples</h3>
+            
+            <div class="comparison">
+                <div class="comparison-box">
+                    <div class="comparison-header">👨‍🏫 Teacher Mode</div>
+                    <div class="comparison-body">You are a patient computer science professor. Explain concepts assuming I'm a beginner, use analogies, and check for understanding.</div>
+                </div>
+                <div class="comparison-box">
+                    <div class="comparison-header">👨‍💼 CEO Mode</div>
+                    <div class="comparison-body">You are a tech CEO. Be decisive, focus on business impact, and prioritize speed over perfection. Use bullet points.</div>
+                </div>
+            </div>
+
+            <div class="tip">
+                <div class="tip-header">💡 The "Act As" Pattern</div>
+                <p>Starting with "Act as..." or "You are..." is powerful. The model has learned from countless examples of how different experts write and think.</p>
+            </div>
+        </div>
+
+        <div class="section" id="formatting">
+            <h2>📋 Output Formatting</h2>
+            
+            <p>Control exactly how the model structures its response. Essential for building applications that parse AI output.</p>
+            
+            <h3>JSON Output</h3>
+            
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Request JSON with specific schema</span>
+
+Extract information from the text and respond with ONLY valid JSON:
+
+{
+  "name": "extracted person or company name",
+  "date": "YYYY-MM-DD format",
+  "amount": number,
+  "currency": "USD, EUR, etc",
+  "category": "meeting | payment | deadline | other",
+  "confidence": 0.0 to 1.0
+}
+
+Text: "Meeting with Sarah on March 15th to discuss the $5000 project"
+
+<span class="comment"># Add: "Respond with ONLY the JSON object, no markdown, no explanations"</span>
+            </div>
+
+            <h3>Markdown Tables</h3>
+            
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># For comparisons or structured data</span>
+
+Compare the three options in a markdown table with columns:
+- Feature
+- Option A
+- Option B  
+- Option C
+- Winner (which is best for this feature)
+
+Include a summary row at the bottom.
+            </div>
+
+            <h3>Structured Lists</h3>
+            
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Numbered with specific substructure</span>
+
+Give me 5 marketing headlines. For each:
+1. The headline (max 60 chars)
+2. Why it works (one sentence)
+3. Best use case (social/email/blog)
+4. Variation for A/B testing
+            </div>
+
+            <div class="tip">
+                <div class="tip-header">💡 JSON Mode vs Prompting</div>
+                <p>Some APIs have a "json_mode" parameter. When available, use it. When not, explicitly say "Respond with ONLY valid JSON" and provide a schema example.</p>
+            </div>
+        </div>
+
+        <div class="section" id="templates">
+            <h2>📄 Prompt Templates</h2>
+            
+            <p>Reusable frameworks for common tasks. Save these and fill in the variables.</p>
+            
+            <div class="template-card">
+                <div class="template-header">
+                    <span class="template-name">Code Review Template</span>
+                    <div class="tags"><span class="tag">Development</span><span class="tag">Code Quality</span></div>
+                </div>
+                <div class="code-block" style="margin: 0;">
+                    <button class="copy-btn" onclick="copy(this)">Copy</button>
+Review this {{language}} code:
+
+```{{language}}
+{{code}}
+```
+
+Check for:
+1. Bugs or logic errors
+2. Security issues
+3. Performance problems
+4. Style/idiom violations
+5. Missing error handling
+
+For each issue found, provide:
+- Line number(s)
+- Severity (Critical/Warning/Suggestion)
+- Explanation
+- Recommended fix
+                </div>
+            </div>
+
+            <div class="template-card">
+                <div class="template-header">
+                    <span class="template-name">Content Rewrite Template</span>
+                    <div class="tags"><span class="tag">Writing</span><span class="tag">Marketing</span></div>
+                </div>
+                <div class="code-block" style="margin: 0;">
+                    <button class="copy-btn" onclick="copy(this)">Copy</button>
+Rewrite the following for {{target_audience}}:
+
+ORIGINAL:
+{{original_text}}
+
+REQUIREMENTS:
+- Tone: {{tone}}
+- Length: {{max_words}} words max
+- Include: {{key_points}}
+- Avoid: {{things_to_avoid}}
+
+Provide 3 variations.
+                </div>
+            </div>
+
+            <div class="template-card">
+                <div class="template-header">
+                    <span class="template-name">Data Analysis Template</span>
+                    <div class="tags"><span class="tag">Data</span><span class="tag">Analytics</span></div>
+                </div>
+                <div class="code-block" style="margin: 0;">
+                    <button class="copy-btn" onclick="copy(this)">Copy</button>
+Analyze this dataset:
+
+{{data_or_description}}
+
+Provide:
+1. Executive summary (2-3 sentences)
+2. Key insights (3-5 bullet points)
+3. Anomalies or concerns
+4. Recommended actions
+5. Additional data that would be helpful
+                </div>
+            </div>
+        </div>
+
+        <div class="section" id="antipatterns">
+            <h2>⚠️ Common Anti-Patterns</h2>
+            
+            <p>Mistakes that hurt your results. Learn to spot and avoid them.</p>
+            
+            <div class="comparison">
+                <div class="comparison-box">
+                    <div class="comparison-header bad">❌ The Vague Ask</div>
+                    <div class="comparison-body">"Make this better"
+"Tell me about AI"
+"Help me with code"
+
+<i>Result: Generic, unfocused output</i></div>
+                </div>
+                <div class="comparison-box">
+                    <div class="comparison-header good">✅ The Specific Ask</div>
+                    <div class="comparison-body">"Improve this email's call-to-action to increase click-through rate"
+"Explain transformers to a junior developer using analogies"
+"Debug this Python function that fails on empty input lists"
+
+<i>Result: Actionable, targeted output</i></div>
+                </div>
+            </div>
+
+            <div class="comparison">
+                <div class="comparison-box">
+                    <div class="comparison-header bad">❌ No Constraints</div>
+                    <div class="comparison-body">"Write a blog post about productivity"
+
+<i>Result: 2000 words when you needed 500</i></div>
+                </div>
+                <div class="comparison-box">
+                    <div class="comparison-header good">✅ Clear Boundaries</div>
+                    <div class="comparison-body">"Write a 500-word blog post about productivity for busy parents. Focus on morning routines. Use a conversational tone."
+
+<i>Result: Exactly what you need</i></div>
+                </div>
+            </div>
+
+            <h3>The "Negative Space" Problem</h3>
+            <p>Don't just say what you want — say what you DON'T want.</p>
+            
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="bad">Weak:</span> "Give me feedback on my presentation"
+
+<span class="good">Strong:</span> "Give me feedback on my presentation. DO NOT focus on slide design. DO focus on:
+- Logical flow of arguments
+- Places where audience might get confused  
+- Missing supporting evidence
+- Pacing and time management"
+            </div>
+
+            <div class="tip">
+                <div class="tip-header">💡 The Prompt Engineering Mindset</div>
+                <p>Think of prompting as programming in natural language. Be specific, handle edge cases, validate output, and iterate. Good prompts are tested and refined, not written once.</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>Prompt Engineering Mastery · Chad's AI Learning Series</p>
+            <p style="margin-top: 8px; font-size: 13px;">Practice these patterns. Master the craft.</p>
+        </footer>
+    </div>
+
+    <script>
+        function copy(btn) {
+            const code = btn.parentElement.textContent.replace('Copy', '').trim();
+            navigator.clipboard.writeText(code);
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        }
+    </script>
+</body>
+</html>

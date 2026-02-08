@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Nutrition Tracker - With Meal Logger</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+        }
+
+        .meal-section {
+            margin-bottom: 30px;
+        }
+
+        .meal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .meal-header h3 {
+            font-size: 1.3em;
+            color: #667eea;
+        }
+
+        .meal-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 60px;
+        }
+
+        .meal-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .meal-item-name {
+            font-weight: 600;
+            color: #e0e0e0;
+            margin-bottom: 8px;
+        }
+
+        .meal-item-macros {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9em;
+            color: #a0a0a0;
+        }
+
+        .empty-meal {
+            color: #666;
+            font-style: italic;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .demo-note {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .demo-note strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌌 Space Nutrition Tracker Demo</h1>
+        
+        <div class="demo-note">
+            <strong>✨ Meal Logger Features Enabled!</strong>
+            <p>Try these features:</p>
+            <ul style="margin-left: 20px; margin-top: 8px;">
+                <li>Click "Quick Add" buttons to open the space-themed modal</li>
+                <li>Hover over meal items to see the delete button (×)</li>
+                <li>Use Enter to submit, Escape to cancel</li>
+                <li>Watch the smooth animations and loading states</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 25px; color: #fff;">Today's Meals</h2>
+
+            <!-- Breakfast Section -->
+            <div class="meal-section">
+                <div class="meal-header">
+                    <h3>🌅 Breakfast</h3>
+                    <!-- Quick add button will be injected here by MealLogger -->
+                </div>
+                <div class="meal-items" id="breakfast-items">
+                    <div class="meal-item" data-entry-id="demo-1">
+                        <div class="meal-item-name">Oatmeal with Berries</div>
+                        <div class="meal-item-macros">
+                            <span>320 cal</span>
+                            <span>12g P</span>
+                            <span>54g C</span>
+                            <span>6g F</span>
+                        </div>
+                    </div>
+                    <div class="meal-item" data-entry-id="demo-2">
+                        <div class="meal-item-name">Greek Yogurt</div>
+                        <div class="meal-item-macros">
+                            <span>150 cal</span>
+                            <span>20g P</span>
+                            <span>10g C</span>
+                            <span>3g F</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lunch Section -->
+            <div class="meal-section">
+                <div class="meal-header">
+                    <h3>☀️ Lunch</h3>
+                </div>
+                <div class="meal-items" id="lunch-items">
+                    <div class="meal-item" data-entry-id="demo-3">
+                        <div class="meal-item-name">Grilled Chicken Salad</div>
+                        <div class="meal-item-macros">
+                            <span>420 cal</span>
+                            <span>45g P</span>
+                            <span>20g C</span>
+                            <span>15g F</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dinner Section -->
+            <div class="meal-section">
+                <div class="meal-header">
+                    <h3>🌙 Dinner</h3>
+                </div>
+                <div class="meal-items" id="dinner-items">
+                    <div class="empty-meal">No items logged yet</div>
+                </div>
+            </div>
+
+            <!-- Snacks Section -->
+            <div class="meal-section">
+                <div class="meal-header">
+                    <h3>⭐ Snacks</h3>
+                </div>
+                <div class="meal-items" id="snacks-items">
+                    <div class="meal-item" data-entry-id="demo-4">
+                        <div class="meal-item-name">Protein Shake</div>
+                        <div class="meal-item-macros">
+                            <span>200 cal</span>
+                            <span>30g P</span>
+                            <span>8g C</span>
+                            <span>4g F</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-note" style="margin-top: 30px;">
+            <strong>🔧 Integration Notes:</strong>
+            <p>This demo shows the meal logger in action. In production:</p>
+            <ul style="margin-left: 20px; margin-top: 8px;">
+                <li>Data will be loaded from your API at <code>http://192.168.1.253:3001/api/v1</code></li>
+                <li>Delete buttons will actually call the DELETE endpoint</li>
+                <li>Adding meals will POST to <code>/entries/:date</code></li>
+                <li>The page will auto-refresh after changes</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Import the Meal Logger Module -->
+    <script src="nutrition-tracker-space-meals.js"></script>
+
+    <script>
+        // Demo configuration
+        const API_BASE = "http://192.168.1.253:3001/api/v1";
+        let currentDate = new Date();
+
+        // Simulate data loading function
+        async function loadData() {
+            console.log('📊 Loading nutrition data...');
+            // In production, this would fetch from API and update the UI
+            // For demo, we just log and re-setup
+            MealLogger.setupMealSections();
+        }
+
+        // Initialize the Meal Logger
+        MealLogger.init(API_BASE, currentDate);
+
+        // Set up callbacks
+        MealLogger.onMealAdded = async () => {
+            console.log('✅ Meal added! Refreshing data...');
+            await loadData();
+            showNotification('Meal added successfully! 🎉');
+        };
+
+        MealLogger.onMealDeleted = async () => {
+            console.log('🗑️ Meal deleted! Refreshing data...');
+            await loadData();
+            showNotification('Meal deleted successfully!');
+        };
+
+        // Setup meal sections with quick add and delete buttons
+        MealLogger.setupMealSections();
+
+        // Demo notification function
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+                z-index: 10001;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Add animation keyframes
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    opacity: 0;
+                    transform: translateX(100px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+            @keyframes slideOut {
+                from {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+                to {
+                    opacity: 0;
+                    transform: translateX(100px);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        console.log('🚀 Demo initialized! Try adding or deleting meals.');
+    </script>
+</body>
+</html>

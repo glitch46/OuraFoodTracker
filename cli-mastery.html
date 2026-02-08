@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLI Mastery | Command Line Tutorial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: #1f2937;
+            --accent: #00d4aa;
+            --accent-glow: rgba(0, 212, 170, 0.2);
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: rgba(255,255,255,0.1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: rgba(0, 212, 170, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+        
+        h1 { font-size: 42px; font-weight: 700; margin-bottom: 12px; }
+        
+        .subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .section {
+            margin-bottom: 60px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .section:last-child { border-bottom: none; }
+        
+        h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 32px 0 16px;
+            color: var(--accent);
+        }
+        
+        p {
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+        
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .code-block .comment { color: #8b949e; }
+        .code-block .command { color: #ff7b72; }
+        .code-block .arg { color: #a5d6ff; }
+        .code-block .output { color: #7ee787; }
+        .code-block .prompt { color: var(--accent); }
+        
+        .copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 6px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .copy-btn:hover {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
+        
+        .cheat-sheet {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+        }
+        
+        .cheat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .cheat-card h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .command-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+        
+        .command-row:last-child { border-bottom: none; }
+        
+        .command-row code {
+            color: #ff7b72;
+        }
+        
+        .command-row span {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+        
+        .scenario {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+        
+        .scenario-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+        
+        .scenario-desc {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        
+        .exercise {
+            background: rgba(0, 212, 170, 0.05);
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .exercise-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+        
+        .tip {
+            background: rgba(0, 212, 170, 0.08);
+            border-left: 4px solid var(--accent);
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 20px 0;
+        }
+        
+        .tip-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+        
+        .tip p { margin: 0; font-size: 14px; }
+        
+        .progress-bar {
+            background: var(--bg-secondary);
+            border-radius: 100px;
+            height: 8px;
+            margin: 40px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: var(--accent);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        footer {
+            text-align: center;
+            padding-top: 40px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">Tutorial</div>
+            <h1>CLI Mastery</h1>
+            <p class="subtitle">Master the command line. From basics to power user workflows.</p>
+        </header>
+
+        <div class="section">
+            <h2>🗂️ Navigation</h2>
+            
+            <p>Move through your filesystem like a pro. These are your daily drivers.</p>
+            
+            <div class="cheat-sheet">
+                <div class="cheat-card">
+                    <h4>Navigation</h4>
+                    <div class="command-row"><code>pwd</code><span>print current directory</span></div>
+                    <div class="command-row"><code>ls</code><span>list files</span></div>
+                    <div class="command-row"><code>ls -la</code><span>list all + hidden + details</span></div>
+                    <div class="command-row"><code>cd folder</code><span>change directory</span></div>
+                    <div class="command-row"><code>cd ..</code><span>go up one level</span></div>
+                    <div class="command-row"><code>cd ~</code><span>go to home</span></div>
+                    <div class="command-row"><code>cd -</code><span>go to previous dir</span></div>
+                </div>
+                
+                <div class="cheat-card">
+                    <h4>Path Shortcuts</h4>
+                    <div class="command-row"><code>.</code><span>current directory</span></div>
+                    <div class="command-row"><code>..</code><span>parent directory</span></div>
+                    <div class="command-row"><code>~</code><span>home directory</span></div>
+                    <div class="command-row"><code>~/docs</code><span>home/docs</span></div>
+                    <div class="command-row"><code>/</code><span>root directory</span></div>
+                    <div class="command-row"><code>./script.sh</code><span>run local script</span></div>
+                </div>
+            </div>
+
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="prompt">$</span> <span class="command">pwd</span>
+<span class="output">/home/chad/projects/ai-agent</span>
+
+<span class="prompt">$</span> <span class="command">ls</span> <span class="arg">-la</span>
+<span class="output">drwxr-xr-x  5 chad chad 4096 Feb 02 14:30 .
+drwxr-xr-x 12 chad chad 4096 Feb 02 12:00 ..
+-rw-r--r--  1 chad chad  220 Feb 01 09:15 .env
+-rw-r--r--  1 chad chad 1.2K Feb 02 10:20 README.md
+drwxr-xr-x  2 chad chad 4096 Feb 02 11:00 src</span>
+
+<span class="prompt">$</span> <span class="command">cd</span> <span class="arg">src</span> <span class="comment">&&</span> <span class="command">ls</span>
+<span class="output">agent.py  utils.py  config.py</span>
+            </div>
+
+            <div class="tip">
+                <div class="tip-header">💡 Tab Completion</div>
+                <p>Press Tab to auto-complete file and folder names. Press Tab twice to see all options. This alone will 10x your speed.</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📁 File Operations</h2>
+            
+            <div class="cheat-sheet">
+                <div class="cheat-card">
+                    <h4>Create & Remove</h4>
+                    <div class="command-row"><code>touch file.txt</code><span>create empty file</span></div>
+                    <div class="command-row"><code>mkdir myfolder</code><span>create directory</span></div>
+                    <div class="command-row"><code>mkdir -p a/b/c</code><span>create nested dirs</span></div>
+                    <div class="command-row"><code>rm file.txt</code><span>delete file</span></div>
+                    <div class="command-row"><code>rm -r folder/</code><span>delete directory</span></div>
+                    <div class="command-row"><code>rm -rf folder/</code><span>force delete (careful!)</span></div>
+                </div>
+                
+                <div class="cheat-card">
+                    <h4>Copy & Move</h4>
+                    <div class="command-row"><code>cp file.txt backup/</code><span>copy file</span></div>
+                    <div class="command-row"><code>cp -r src/ dest/</code><span>copy directory</span></div>
+                    <div class="command-row"><code>mv file.txt newname.txt</code><span>rename file</span></div>
+                    <div class="command-row"><code>mv file.txt folder/</code><span>move file</span></div>
+                    <div class="command-row"><code>mv *.txt archive/</code><span>move all .txt files</span></div>
+                </div>
+            </div>
+
+            <div class="scenario">
+                <div class="scenario-title">🎯 Scenario: Organize Downloads</div>
+                <div class="scenario-desc">Your Downloads folder is chaos. Let's organize it.</div>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Navigate to Downloads</span>
+<span class="prompt">$</span> <span class="command">cd</span> <span class="arg">~/Downloads</span>
+
+<span class="comment"># Create folders for organization</span>
+<span class="prompt">$</span> <span class="command">mkdir</span> <span class="arg">-p Documents Images Archives</span>
+
+<span class="comment"># Move PDFs to Documents</span>
+<span class="prompt">$</span> <span class="command">mv</span> <span class="arg">*.pdf Documents/</span>
+
+<span class="comment"># Move images to Images</span>
+<span class="prompt">$</span> <span class="command">mv</span> <span class="arg">*.{jpg,jpeg,png,gif} Images/</span>
+
+<span class="comment"># Zip old files and move to Archives</span>
+<span class="prompt">$</span> <span class="command">zip</span> <span class="arg">-r Archives/old-stuff.zip *.zip *.tar.gz 2>/dev/null</span>
+<span class="prompt">$</span> <span class="command">rm</span> <span class="arg">*.zip *.tar.gz 2>/dev/null</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔍 Text Processing</h2>
+            
+            <p>The real power of CLI is processing text. These tools are your Swiss Army knives.</p>
+            
+            <h3>grep — Pattern Search</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Basic search</span>
+<span class="prompt">$</span> <span class="command">grep</span> <span class="arg">"error" log.txt</span>
+
+<span class="comment"># Case insensitive</span>
+<span class="prompt">$</span> <span class="command">grep</span> <span class="arg">-i "warning" log.txt</span>
+
+<span class="comment"># Search recursively in directory</span>
+<span class="prompt">$</span> <span class="command">grep</span> <span class="arg">-r "TODO" src/</span>
+
+<span class="comment"># Show line numbers</span>
+<span class="prompt">$</span> <span class="command">grep</span> <span class="arg">-n "function" app.js</span>
+
+<span class="comment"># Count matches</span>
+<span class="prompt">$</span> <span class="command">grep</span> <span class="arg">-c "ERROR" *.log</span>
+
+<span class="comment"># Invert match (show lines that DON'T match)</span>
+<span class="prompt">$</span> <span class="command">grep</span> <span class="arg">-v "DEBUG" log.txt</span>
+
+<span class="comment"># Regular expression (lines starting with ERROR)</span>
+<span class="prompt">$</span> <span class="command">grep</span> <span class="arg">"^ERROR" log.txt</span>
+            </div>
+
+            <h3>awk — Text Processing</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Print specific columns (space/tab separated)</span>
+<span class="prompt">$</span> <span class="command">awk</span> <span class="arg">'{print $1, $3}' data.txt</span>
+
+<span class="comment"># Sum a column of numbers</span>
+<span class="prompt">$</span> <span class="command">awk</span> <span class="arg">'{sum += $2} END {print sum}' numbers.txt</span>
+
+<span class="comment"># Filter rows where column 2 > 100</span>
+<span class="prompt">$</span> <span class="command">awk</span> <span class="arg">'$2 > 100 {print $0}' data.txt</span>
+
+<span class="comment"># CSV processing (comma-separated)</span>
+<span class="prompt">$</span> <span class="command">awk</span> <span class="arg">-F',' '{print $2}' data.csv</span>
+            </div>
+
+            <h3>sed — Stream Editor</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Replace text in file</span>
+<span class="prompt">$</span> <span class="command">sed</span> <span class="arg">'s/old/new/g' file.txt</span>
+
+<span class="comment"># Replace in-place (modifies file)</span>
+<span class="prompt">$</span> <span class="command">sed</span> <span class="arg">-i 's/foo/bar/g' file.txt</span>
+
+<span class="comment"># Delete lines matching pattern</span>
+<span class="prompt">$</span> <span class="command">sed</span> <span class="arg">'/DEBUG/d' log.txt</span>
+
+<span class="comment"># Delete empty lines</span>
+<span class="prompt">$</span> <span class="command">sed</span> <span class="arg">'/^$/d' file.txt</span>
+
+<span class="comment"># Extract specific lines (10-20)</span>
+<span class="prompt">$</span> <span class="command">sed</span> <span class="arg">-n '10,20p' file.txt</span>
+            </div>
+
+            <div class="scenario">
+                <div class="scenario-title">🎯 Scenario: Analyze Server Logs</div>
+                <div class="scenario-desc">Find all 500 errors, count by endpoint, and see top offenders.</div>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Find all 500 errors</span>
+<span class="prompt">$</span> <span class="command">grep</span> <span class="arg">' 500 ' access.log</span>
+
+<span class="comment"># Extract just the endpoints with 500s</span>
+<span class="prompt">$</span> <span class="command">grep</span> <span class="arg">' 500 ' access.log | awk '{print $7}'</span>
+
+<span class="comment"># Count occurrences per endpoint</span>
+<span class="prompt">$</span> <span class="command">grep</span> <span class="arg">' 500 ' access.log | awk '{print $7}' | sort | uniq -c | sort -rn</span>
+
+<span class="comment"># Same thing but save to file</span>
+<span class="prompt">$</span> <span class="command">grep</span> <span class="arg">' 500 ' access.log | awk '{print $7}' | sort | uniq -c | sort -rn > 500-errors.txt</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>⛓️ Pipes & Redirects</h2>
+            
+            <p>The secret sauce. Chain commands together to build powerful workflows.</p>
+            
+            <div class="cheat-sheet">
+                <div class="cheat-card">
+                    <h4>Pipes |</h4>
+                    <div class="command-row"><code>cmd1 | cmd2</code><span>send cmd1 output to cmd2</span></div>
+                    <div class="command-row"><code>cat file | grep x</code><span>search file content</span></div>
+                    <div class="command-row"><code>ls | head -5</code><span>first 5 files</span></div>
+                </div>
+                
+                <div class="cheat-card">
+                    <h4>Redirects</h4>
+                    <div class="command-row"><code>> file</code><span>overwrite file</span></div>
+                    <div class="command-row"><code>>> file</code><span>append to file</span></div>
+                    <div class="command-row"><code>< file</code><span>read from file</span></div>
+                    <div class="command-row"><code>2> file</code><span>redirect errors</span></div>
+                    <div class="command-row"><code>&> file</code><span>redirect all output</span></div>
+                </div>
+            </div>
+
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Pipe chain: find → filter → count → sort</span>
+<span class="prompt">$</span> <span class="command">find</span> <span class="arg">. -name "*.js" | xargs grep -l "React" | wc -l</span>
+
+<span class="comment"># Save stdout to file, errors to different file</span>
+<span class="prompt">$</span> <span class="command">npm</span> <span class="arg">run build > build.log 2> errors.log</span>
+
+<span class="comment"># Discard output entirely (silent)</span>
+<span class="prompt">$</span> <span class="command"> noisy-command</span> <span class="arg">> /dev/null 2>&1</span>
+
+<span class="comment"># Tee: output to screen AND file</span>
+<span class="prompt">$</span> <span class="command">npm</span> <span class="arg">test | tee test-output.txt</span>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">✏️ Try This</div>
+                <p style="margin-bottom: 12px;">Build a command pipeline that:</p>
+                <ol style="color: var(--text-secondary); margin-left: 20px; line-height: 1.8;">
+                    <li>Finds all Python files in your project</li>
+                    <li>Counts lines in each</li>
+                    <li>Sorts by line count (largest first)</li>
+                    <li>Saves top 10 to a file</li>
+                </ol>
+                <div class="code-block" style="margin: 16px 0 0;">
+                    <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Answer:</span>
+<span class="prompt">$</span> <span class="command">find</span> <span class="arg">. -name "*.py" -exec wc -l {} + | sort -rn | head -10 > largest-python-files.txt</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🚀 Productivity Power Tools</h2>
+            
+            <h3>find — Advanced File Search</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Find by name</span>
+<span class="prompt">$</span> <span class="command">find</span> <span class="arg">. -name "*.log"</span>
+
+<span class="comment"># Find by size (> 100MB)</span>
+<span class="prompt">$</span> <span class="command">find</span> <span class="arg">. -size +100M</span>
+
+<span class="comment"># Find by modification time (last 7 days)</span>
+<span class="prompt">$</span> <span class="command">find</span> <span class="arg">. -mtime -7</span>
+
+<span class="comment"># Find and delete old files</span>
+<span class="prompt">$</span> <span class="command">find</span> <span class="arg">. -name "*.tmp" -mtime +30 -delete</span>
+
+<span class="comment"># Find and execute command on each</span>
+<span class="prompt">$</span> <span class="command">find</span> <span class="arg">. -name "*.js" -exec chmod 644 {} \;</span>
+            </div>
+
+            <h3>xargs — Build Command Lines</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment"># Process multiple files with one command</span>
+<span class="prompt">$</span> <span class="command">find</span> <span class="arg">. -name "*.txt" | xargs rm</span>
+
+<span class="comment"># Parallel processing (4 at a time)</span>
+<span class="prompt">$</span> <span class="command">cat</span> <span class="arg">urls.txt | xargs -P 4 -I {} curl -O {}</span>
+
+<span class="comment"># Handle filenames with spaces properly</span>
+<span class="prompt">$</span> <span class="command">find</span> <span class="arg">. -name "*.mp3" -print0 | xargs -0 -I {} mv {} ~/Music/</span>
+            </div>
+
+            <h3>Modern Replacements (Install These)</h3>
+            
+            <div class="cheat-sheet">
+                <div class="cheat-card">
+                    <h4>ripgrep (rg) — Better grep</h4>
+                    <div class="command-row"><code>rg pattern</code><span>auto-recursive, respects .gitignore</span></div>
+                    <div class="command-row"><code>rg -t py pattern</code><span>search only Python files</span></div>
+                    <div class="command-row"><code>rg -C 3 pattern</code><span>show 3 lines of context</span></div>
+                </div>
+                
+                <div class="cheat-card">
+                    <h4>fzf — Fuzzy Finder</h4>
+                    <div class="command-row"><code>Ctrl+R</code><span>fuzzy search history</span></div>
+                    <div class="command-row"><code>Ctrl+T</code><span>fuzzy find files</span></div>
+                    <div class="command-row"><code>cat file | fzf</code><span>interactive filter</span></div>
+                </div>
+            </div>
+
+            <div class="tip">
+                <div class="tip-header">💡 Pro Tip: Aliases</div>
+                <p>Add these to your <code>~/.bashrc</code> or <code>~/.zshrc</code>:</p>
+                <div class="code-block" style="margin-top: 12px;">
+<span class="comment"># .bashrc</span>
+<span class="command">alias</span> <span class="arg">ll='ls -la'</span>
+<span class="command">alias</span> <span class="arg">..='cd ..'</span>
+<span class="command">alias</span> <span class="arg">...='cd ../..'</span>
+<span class="command">alias</span> <span class="arg">g='grep -r'</span>
+<span class="command">alias</span> <span class="arg">ports='netstat -tulanp'</span>
+<span class="command">alias</span> <span class="arg">myip='curl ipinfo.io/ip'</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📜 Scripting Basics</h2>
+            
+            <p>Automate repetitive tasks with shell scripts.</p>
+            
+            <div class="code-block">
+                <button class="copy-btn" onclick="copy(this)">Copy</button>
+<span class="comment">#!/bin/bash
+# backup.sh - Backup script example</span>
+
+<span class="comment"># Variables</span>
+<span class="output">SOURCE_DIR</span>=<span class="arg">"$HOME/projects"</span>
+<span class="output">BACKUP_DIR</span>=<span class="arg">"$HOME/backups"</span>
+<span class="output">DATE</span>=<span class="command">$(</span><span class="command">date</span> <span class="arg">+%Y%m%d_%H%M%S</span><span class="command">)</span>
+<span class="output">FILENAME</span>=<span class="arg">"backup_$DATE.tar.gz"</span>
+
+<span class="comment"># Create backup directory if it doesn't exist</span>
+<span class="command">mkdir</span> <span class="arg">-p "$BACKUP_DIR"</span>
+
+<span class="comment"># Create backup</span>
+<span class="command">tar</span> <span class="arg">-czf "$BACKUP_DIR/$FILENAME" "$SOURCE_DIR"</span>
+
+<span class="comment"># Check if backup succeeded</span>
+<span class="command">if</span> <span class="arg">[ $? -eq 0 ]</span>; <span class="command">then</span>
+    <span class="command">echo</span> <span class="arg">"✅ Backup created: $FILENAME"</span>
+<span class="command">else</span>
+    <span class="command">echo</span> <span class="arg">"❌ Backup failed!"</span>
+    <span class="command">exit</span> <span class="arg">1</span>
+<span class="command">fi</span>
+
+<span class="comment"># Keep only last 7 backups</span>
+<span class="command">ls</span> <span class="arg">-t "$BACKUP_DIR"/backup_*.tar.gz | tail -n +8 | xargs -r rm</span>
+            </div>
+
+            <div class="exercise">
+                <div class="exercise-header">✏️ Your Turn</div>
+                <p>Create a script that:</p>
+                <ol style="color: var(--text-secondary); margin-left: 20px; line-height: 1.8;">
+                    <li>Accepts a directory path as an argument</li>
+                    <li>Counts files by extension</li>
+                    <li>Shows total size per extension</li>
+                    <li>Outputs a summary report</li>
+                </ol>
+            </div>
+        </div>
+
+        <footer>
+            <p>CLI Mastery · Chad's Dev Toolkit</p>
+            <p style="margin-top: 8px; font-size: 13px;">Practice daily. Build muscle memory. Become unstoppable.</p>
+        </footer>
+    </div>
+
+    <script>
+        function copy(btn) {
+            const code = btn.parentElement.textContent.replace('Copy', '').trim();
+            navigator.clipboard.writeText(code);
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        }
+    </script>
+</body>
+</html>
