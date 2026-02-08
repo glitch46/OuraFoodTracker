@@ -342,8 +342,8 @@
         }
 
         .oura-card {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--card-border);
+            background: transparent;
+            border: none;
             border-radius: 12px;
             padding: 20px;
             text-align: center;
@@ -373,8 +373,8 @@
         }
 
         .stat-box {
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid var(--card-border);
+            background: transparent;
+            border: none;
             border-radius: 10px;
             padding: 16px;
             text-align: center;
@@ -401,8 +401,8 @@
         }
 
         .meal-card {
-            background: rgba(0, 0, 0, 0.2);
-            border: 1px solid var(--card-border);
+            background: transparent;
+            border: none;
             border-radius: 12px;
             padding: 16px;
             min-height: 120px;
@@ -933,22 +933,6 @@
                 </div>
             </div>
 
-            <!-- Oura Ring Summary in Sidebar -->
-            <div class="nav-card">
-                <div class="nav-title">Oura Ring</div>
-                <div style="text-align: center;">
-                    <div class="circle-container" style="margin: 0 auto;">
-                        <div class="circle-wrapper" style="width: 80px; height: 80px;">
-                            <svg width="80" height="80">
-                                <circle class="circle-bg" cx="40" cy="40" r="34"/>
-                                <circle class="circle-progress" id="sidebar-readiness-circle" cx="40" cy="40" r="34" style="--circle-color: var(--readiness-color); stroke-dasharray: 214;"/>
-                            </svg>
-                            <div class="circle-value" id="sidebar-readiness-value" style="font-size: 1.1rem;">--</div>
-                        </div>
-                        <div class="circle-label" style="font-size: 0.75rem;">Readiness</div>
-                    </div>
-                </div>
-            </div>
         </aside>
 
         <!-- Main Content -->
@@ -1536,12 +1520,10 @@
                     document.getElementById('readiness-value').textContent = ouraData.readiness || '--';
                     document.getElementById('sleep-value').textContent = ouraData.sleep || '--';
                     document.getElementById('activity-value').textContent = ouraData.activity || '--';
-                    document.getElementById('sidebar-readiness-value').textContent = ouraData.readiness || '--';
 
                     updateCircle('readiness-circle', ouraData.readiness, 100);
                     updateCircle('sleep-circle', ouraData.sleep, 100);
                     updateCircle('activity-circle', ouraData.activity, 100);
-                    updateCircle('sidebar-readiness-circle', ouraData.readiness, 100);
 
                     document.getElementById('steps-value').textContent = ouraData.steps.toLocaleString();
 
