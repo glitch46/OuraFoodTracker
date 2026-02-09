@@ -40,6 +40,13 @@
 
 ## Nutrition Tracking Protocol
 
+**🧬 CANONICAL TRACKER LOCATION:**
+- **Server:** `/home/chad/.openclaw/workspace/nutrition-tracker-local/`
+- **URL:** http://192.168.1.253:3001/
+- **GitHub:** https://github.com/glitch46/OuraFoodTracker
+- **PM2 Process:** `nutrition-server`
+- **DO NOT USE** any other nutrition/tracker folders (all deprecated)
+
 **Daily Macro Goals (as of 2026-02-05):
 - Calories: 1,600
 - Protein: 150g
