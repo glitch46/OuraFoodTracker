@@ -32,12 +32,12 @@ app.use((req, res, next) => {
   next();
 });
 
-// Serve static HTML with no-cache headers
+// Serve static HTML with no-cache headers - Default to space lean tracker
 app.get('/', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.setHeader('Pragma', 'no-cache');
   res.setHeader('Expires', '0');
-  res.sendFile(path.join(__dirname, '..', 'nutrition-tracker_V2.html'));
+  res.sendFile(path.join(__dirname, 'nutrition-tracker-space-lean.html'));
 });
 
 // Alternative endpoint with cache-busting
@@ -70,8 +70,14 @@ app.get('/mockup_v3', (req, res) => {
   res.sendFile(path.join(__dirname, 'mockup_animated_v3.html'));
 });
 
-// Space themed nutrition tracker (preview)
+// Space themed nutrition tracker (lean production version with API)
 app.get('/space', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.sendFile(path.join(__dirname, 'nutrition-tracker-space-lean.html'));
+});
+
+// Space mockup (static demo)
+app.get('/space-mockup', (req, res) => {
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.sendFile(path.join(__dirname, 'nutrition-tracker-space.html'));
 });
@@ -379,7 +385,33 @@ cron.schedule('55 23 * * *', () => {
   });
 });
 
-console.log('📅 Scheduled Oura sync at 11:55 PM daily');
+// Schedule Oura sync at 10:00 AM daily
+cron.schedule('0 10 * * *', () => {
+  console.log('⏰ Running scheduled Oura sync at 10:00 AM...');
+  exec('node oura-sync.js', (error, stdout, stderr) => {
+    if (error) {
+      console.error('❌ Oura sync error:', error);
+      return;
+    }
+    console.log('✅ Oura sync output:', stdout);
+    if (stderr) console.error('Oura sync stderr:', stderr);
+  });
+});
+
+// Schedule Oura sync at 10:00 PM daily
+cron.schedule('0 22 * * *', () => {
+  console.log('⏰ Running scheduled Oura sync at 10:00 PM...');
+  exec('node oura-sync.js', (error, stdout, stderr) => {
+    if (error) {
+      console.error('❌ Oura sync error:', error);
+      return;
+    }
+    console.log('✅ Oura sync output:', stdout);
+    if (stderr) console.error('Oura sync stderr:', stderr);
+  });
+});
+
+console.log('📅 Scheduled Oura sync at 10:00 AM, 10:00 PM, and 11:55 PM daily');
 
 // ============================================================
 // SERVER STARTUP WITH CRASH RECOVERY

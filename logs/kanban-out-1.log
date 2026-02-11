@@ -1,0 +1,15 @@
+2026-02-09 11:48:10 -06:00: [dotenv@17.2.3] injecting env (3) from .env -- tip: 🗂️ backup and recover secrets: https://dotenvx.com/ops
+2026-02-09 11:48:10 -06:00: 
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   🎯 KANBAN SERVER RUNNING                                ║
+║                                                           ║
+║   Port: 3000                                             ║
+║   URL: http://localhost:3000                             ║
+║   Health: http://localhost:3000/health                   ║
+║   API: http://localhost:3000/api/v1/tasks                ║
+║                                                           ║
+║   Press Ctrl+C to stop                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+  
