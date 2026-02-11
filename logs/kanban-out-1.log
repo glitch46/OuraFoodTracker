@@ -13,3 +13,187 @@
 ║                                                           ║
 ╚═══════════════════════════════════════════════════════════╝
   
+2026-02-09 19:31:41 -06:00: [dotenv@17.2.3] injecting env (3) from .env -- tip: 🗂️ backup and recover secrets: https://dotenvx.com/ops
+2026-02-09 19:31:41 -06:00: 
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   🎯 KANBAN SERVER RUNNING                                ║
+║                                                           ║
+║   Port: 3000                                             ║
+║   URL: http://localhost:3000                             ║
+║   Health: http://localhost:3000/health                   ║
+║   API: http://localhost:3000/api/v1/tasks                ║
+║                                                           ║
+║   Press Ctrl+C to stop                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+  
+2026-02-10 07:42:42 -06:00: [dotenv@17.2.3] injecting env (3) from .env -- tip: ⚙️  suppress all logs with { quiet: true }
+2026-02-10 07:42:42 -06:00: 
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   🎯 KANBAN SERVER RUNNING                                ║
+║                                                           ║
+║   Port: 3000                                             ║
+║   URL: http://localhost:3000                             ║
+║   Health: http://localhost:3000/health                   ║
+║   API: http://localhost:3000/api/v1/tasks                ║
+║                                                           ║
+║   Press Ctrl+C to stop                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+  
+2026-02-10 09:45:10 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 09:45:10 -06:00: CORS allowed for no-origin request
+2026-02-10 09:45:10 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 09:45:10 -06:00: CORS allowed for no-origin request
+2026-02-10 09:50:04 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 09:50:04 -06:00: CORS allowed for no-origin request
+2026-02-10 09:50:31 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 09:50:31 -06:00: CORS allowed for no-origin request
+2026-02-10 09:50:31 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 09:50:31 -06:00: CORS allowed for no-origin request
+2026-02-10 09:52:13 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 09:52:13 -06:00: CORS allowed for no-origin request
+2026-02-10 09:52:33 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 09:52:33 -06:00: CORS allowed for no-origin request
+2026-02-10 09:52:35 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 09:52:35 -06:00: CORS allowed for no-origin request
+2026-02-10 09:52:37 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 09:52:37 -06:00: CORS allowed for no-origin request
+2026-02-10 09:52:40 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 09:52:40 -06:00: CORS allowed for no-origin request
+2026-02-10 09:52:40 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 09:52:40 -06:00: CORS allowed for no-origin request
+2026-02-10 09:59:09 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 09:59:09 -06:00: CORS allowed for no-origin request
+2026-02-10 12:40:06 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 12:40:06 -06:00: CORS allowed for no-origin request
+2026-02-10 12:40:10 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 12:40:10 -06:00: CORS allowed for no-origin request
+2026-02-10 13:36:26 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 13:36:26 -06:00: CORS allowed for no-origin request
+2026-02-10 13:36:26 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 13:36:26 -06:00: CORS allowed for no-origin request
+2026-02-10 13:36:26 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 13:36:26 -06:00: CORS allowed for no-origin request
+2026-02-10 13:36:26 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 13:36:26 -06:00: CORS allowed for no-origin request
+2026-02-10 13:39:14 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 13:39:14 -06:00: CORS allowed for no-origin request
+2026-02-10 13:39:41 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 13:39:41 -06:00: CORS allowed for no-origin request
+2026-02-10 13:39:41 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 13:39:41 -06:00: CORS allowed for no-origin request
+2026-02-10 13:39:41 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 13:39:41 -06:00: CORS allowed for no-origin request
+2026-02-10 13:39:41 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 13:39:41 -06:00: CORS allowed for no-origin request
+2026-02-10 13:40:12 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 13:40:12 -06:00: CORS allowed for no-origin request
+2026-02-10 13:40:47 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 13:40:47 -06:00: CORS allowed for no-origin request
+2026-02-10 13:42:05 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 13:42:05 -06:00: CORS allowed for no-origin request
+2026-02-10 14:38:59 -06:00: [dotenv@17.2.3] injecting env (3) from .env -- tip: 🛠️  run anywhere with `dotenvx run -- yourcommand`
+2026-02-10 14:38:59 -06:00: 
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   🎯 KANBAN SERVER RUNNING                                ║
+║                                                           ║
+║   Port: 3000                                             ║
+║   URL: http://localhost:3000                             ║
+║   Health: http://localhost:3000/health                   ║
+║   API: http://localhost:3000/api/v1/tasks                ║
+║                                                           ║
+║   Press Ctrl+C to stop                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+  
+2026-02-10 14:39:26 -06:00: 
+SIGINT received. Shutting down gracefully...
+2026-02-10 15:12:18 -06:00: [dotenv@17.2.3] injecting env (3) from .env -- tip: ⚙️  write to custom object with { processEnv: myObject }
+2026-02-10 15:12:18 -06:00: 
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   🎯 KANBAN SERVER RUNNING                                ║
+║                                                           ║
+║   Port: 3000                                             ║
+║   URL: http://localhost:3000                             ║
+║   Health: http://localhost:3000/health                   ║
+║   API: http://localhost:3000/api/v1/tasks                ║
+║                                                           ║
+║   Press Ctrl+C to stop                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+  
+2026-02-10 16:37:27 -06:00: [dotenv@17.2.3] injecting env (3) from .env -- tip: ⚙️  suppress all logs with { quiet: true }
+2026-02-10 16:37:27 -06:00: 
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   🎯 KANBAN SERVER RUNNING                                ║
+║                                                           ║
+║   Port: 3000                                             ║
+║   URL: http://localhost:3000                             ║
+║   Health: http://localhost:3000/health                   ║
+║   API: http://localhost:3000/api/v1/tasks                ║
+║                                                           ║
+║   Press Ctrl+C to stop                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+  
+2026-02-10 17:05:52 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 17:05:52 -06:00: CORS allowed for no-origin request
+2026-02-10 17:05:52 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 17:05:52 -06:00: CORS allowed for no-origin request
+2026-02-10 17:17:36 -06:00: [dotenv@17.2.3] injecting env (3) from .env -- tip: ✅ audit secrets and track compliance: https://dotenvx.com/ops
+2026-02-10 17:17:36 -06:00: 
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   🎯 KANBAN SERVER RUNNING                                ║
+║                                                           ║
+║   Port: 3000                                             ║
+║   URL: http://localhost:3000                             ║
+║   Health: http://localhost:3000/health                   ║
+║   API: http://localhost:3000/api/v1/tasks                ║
+║                                                           ║
+║   Press Ctrl+C to stop                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+  
+2026-02-10 19:19:09 -06:00: [dotenv@17.2.3] injecting env (3) from .env -- tip: 🗂️ backup and recover secrets: https://dotenvx.com/ops
+2026-02-10 19:19:09 -06:00: 
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   🎯 KANBAN SERVER RUNNING                                ║
+║                                                           ║
+║   Port: 3000                                             ║
+║   URL: http://localhost:3000                             ║
+║   Health: http://localhost:3000/health                   ║
+║   API: http://localhost:3000/api/v1/tasks                ║
+║                                                           ║
+║   Press Ctrl+C to stop                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+  
+2026-02-10 19:36:27 -06:00: 
+SIGINT received. Shutting down gracefully...
+2026-02-10 19:36:27 -06:00: [dotenv@17.2.3] injecting env (3) from .env -- tip: 🔄 add secrets lifecycle management: https://dotenvx.com/ops
+2026-02-10 19:36:27 -06:00: 
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   🎯 KANBAN SERVER RUNNING                                ║
+║                                                           ║
+║   Port: 3000                                             ║
+║   URL: http://localhost:3000                             ║
+║   Health: http://localhost:3000/health                   ║
+║   API: http://localhost:3000/api/v1/tasks                ║
+║                                                           ║
+║   Press Ctrl+C to stop                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+  
+2026-02-10 19:36:39 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 19:36:39 -06:00: CORS allowed for no-origin request
+2026-02-10 19:56:50 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 19:56:50 -06:00: CORS allowed for no-origin request

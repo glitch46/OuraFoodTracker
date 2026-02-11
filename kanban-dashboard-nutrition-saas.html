@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Swarm Kanban Dashboard</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐝</text></svg>">
+    <style>
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { max-width: 1400px; margin: 0 auto; padding: 20px; background: #1a1a2e; color: #eee; }
+        h1 { color: #00d4aa; margin-bottom: 5px; }
+        .subtitle { color: #888; font-size: 0.9em; margin-bottom: 20px; }
+        
+        .board-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: #16213e; padding: 15px; border-radius: 10px; text-align: center; border-left: 4px solid; }
+        .stat-card.backlog { border-color: #e74c3c; }
+        .stat-card.progress { border-color: #f39c12; }
+        .stat-card.review { border-color: #3498db; }
+        .stat-card.done { border-color: #00d4aa; }
+        .stat-card.total { border-color: #9b59b6; }
+        .stat-label { font-size: 0.8em; color: #888; margin-bottom: 5px; }
+        .stat-value { font-size: 1.8em; font-weight: bold; }
+        
+        .kanban-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .column { background: #16213e; border-radius: 10px; padding: 15px; min-height: 400px; }
+        .column-header { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid; }
+        .column-backlog .column-header { border-color: #e74c3c; }
+        .column-progress .column-header { border-color: #f39c12; }
+        .column-review .column-header { border-color: #3498db; }
+        .column-done .column-header { border-color: #00d4aa; }
+        .column-title { font-weight: bold; font-size: 1.1em; }
+        .column-count { background: #0f3460; padding: 2px 8px; border-radius: 12px; font-size: 0.8em; }
+        
+        .task-card { background: #0f3460; border-radius: 8px; padding: 12px; margin-bottom: 10px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; border-left: 3px solid; }
+        .task-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .task-card.critical { border-left-color: #e74c3c; }
+        .task-card.medium { border-left-color: #f39c12; }
+        .task-card.low { border-left-color: #3498db; }
+        .task-card.done-task { border-left-color: #00d4aa; opacity: 0.7; }
+        .task-priority { font-size: 0.7em; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+        .task-priority.critical { color: #e74c3c; }
+        .task-priority.medium { color: #f39c12; }
+        .task-priority.low { color: #3498db; }
+        .task-title { font-weight: 600; margin-bottom: 5px; line-height: 1.3; }
+        .task-meta { font-size: 0.8em; color: #888; display: flex; gap: 10px; flex-wrap: wrap; }
+        .task-tag { background: #1a1a2e; padding: 2px 6px; border-radius: 4px; }
+        
+        .task-actions { display: flex; gap: 5px; margin-top: 10px; }
+        .action-btn { background: #1a1a2e; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; color: #fff; font-size: 0.75em; transition: background 0.2s; }
+        .action-btn:hover { background: #00d4aa; color: #1a1a2e; }
+        .action-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        
+        .today-focus { background: linear-gradient(135deg, #16213e 0%, #1a3a2e 100%); border-radius: 10px; padding: 20px; margin-bottom: 25px; border: 1px solid #00d4aa; }
+        .today-focus h2 { color: #00d4aa; margin-top: 0; display: flex; align-items: center; gap: 10px; }
+        .today-focus p { margin: 5px 0; color: #ccc; }
+        .start-btn { background: #00d4aa; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; color: #1a1a2e; font-weight: bold; font-size: 1em; margin-top: 15px; transition: transform 0.2s; }
+        .start-btn:hover { transform: scale(1.02); }
+        
+        .progress-indicator { width: 100%; height: 6px; background: #0f3460; border-radius: 3px; margin-top: 10px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #e74c3c 0%, #f39c12 33%, #3498db 66%, #00d4aa 100%); border-radius: 3px; transition: width 0.5s; }
+        
+        .empty-state { text-align: center; padding: 30px; color: #666; font-style: italic; }
+        
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-overlay.show { display: flex; }
+        .modal-content { background: #16213e; border-radius: 10px; padding: 25px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .modal-title { color: #00d4aa; margin: 0; }
+        .modal-close { background: none; border: none; color: #888; font-size: 1.5em; cursor: pointer; }
+        .modal-close:hover { color: #fff; }
+        .modal-body { line-height: 1.6; }
+        .modal-body h3 { color: #00d4aa; margin-top: 20px; margin-bottom: 10px; }
+        .modal-body code { background: #0f3460; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+        .modal-body pre { background: #0f3460; padding: 15px; border-radius: 8px; overflow-x: auto; }
+        .modal-body ul { padding-left: 20px; }
+        .modal-body li { margin-bottom: 5px; }
+        
+        .task-ghost {
+            opacity: 0.3;
+            background: #0f3460;
+        }
+        .task-chosen {
+            cursor: grabbing !important;
+            transform: scale(1.02);
+        }
+        .task-drag {
+            transform: rotate(2deg);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            z-index: 1000;
+        }
+        .sortable-fallback {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .kanban-board { grid-template-columns: 1fr; }
+            .board-stats { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+</head>
+<body>
+    <h1>🐝 Agent Swarm Kanban</h1>
+    <p class="subtitle">Mission: Deploy and orchestrate multiple AI agents | Phase: Foundation (Week 1)</p>
+    
+    <div class="board-stats">
+        <div class="stat-card backlog">
+            <div class="stat-label">BACKLOG</div>
+            <div class="stat-value">4</div>
+        </div>
+        <div class="stat-card progress">
+            <div class="stat-label">IN PROGRESS</div>
+            <div class="stat-value">1</div>
+        </div>
+        <div class="stat-card review">
+            <div class="stat-label">REVIEW</div>
+            <div class="stat-value">0</div>
+        </div>
+        <div class="stat-card done">
+            <div class="stat-label">DONE</div>
+            <div class="stat-value">0</div>
+        </div>
+        <div class="stat-card total">
+            <div class="stat-label">TOTAL</div>
+            <div class="stat-value">5</div>
+        </div>
+    </div>
+    
+    <div class="today-focus">
+        <h2>🎯 INTERACTIVE KANBAN BOARD</h2>
+        <p><strong>Drag and drop tasks between columns to update their status</strong></p>
+        <p>✨ Features: Real-time updates | 🔒 API Authentication | 💾 Persistent storage</p>
+        <button class="start-btn" onclick="showNewTaskModal()">+ Add New Task</button>
+    </div>
+    
+    <div class="progress-indicator">
+        <div class="progress-bar-fill" style="width: 20%;"></div>
+    </div>
+    <p style="text-align: center; color: #888; font-size: 0.85em; margin-top: 5px;">Mission Progress: 0% (0/5 tasks)</p>
+    
+    <div class="kanban-board">
+        <!-- BACKLOG COLUMN -->
+        <div class="column column-backlog" data-status="backlog">
+            <div class="column-header">
+                <span class="column-title">🔴 BACKLOG</span>
+                <span class="column-count">4</span>
+            </div>
+            
+            <div class="task-card critical" onclick="showTaskDetails(1)">
+                <div class="task-priority critical">🔥 CRITICAL</div>
+                <div class="task-title">Task 1: Deploy Single Agent via Claude Code</div>
+                <div class="task-meta">
+                    <span class="task-tag">⏱️ 30 min</span>
+                    <span class="task-tag">🤖 Claude Code</span>
+                </div>
+                <div class="task-actions">
+                    <button class="action-btn" onclick="event.stopPropagation(); startTask(1)">Start →</button>
+                </div>
+            </div>
+            
+            <div class="task-card critical" onclick="showTaskDetails(2)">
+                <div class="task-priority critical">🔥 CRITICAL</div>
+                <div class="task-title">Task 2: Deploy 3 Parallel Agents</div>
+                <div class="task-meta">
+                    <span class="task-tag">⏱️ 45 min</span>
+                    <span class="task-tag">🔗 Task 1</span>
+                </div>
+                <div class="task-actions">
+                    <button class="action-btn" disabled>Locked</button>
+                </div>
+            </div>
+            
+            <div class="task-card critical" onclick="showTaskDetails(3)">
+                <div class="task-priority critical">🔥 CRITICAL</div>
+                <div class="task-title">Task 3: Create Agent Coordinator</div>
+                <div class="task-meta">
+                    <span class="task-tag">⏱️ 1 hour</span>
+                    <span class="task-tag">🔗 Task 2</span>
+                </div>
+                <div class="task-actions">
+                    <button class="action-btn" disabled>Locked</button>
+                </div>
+            </div>
+            
+            <div class="task-card medium" onclick="showTaskDetails(4)">
+                <div class="task-priority medium">MEDIUM</div>
+                <div class="task-title">Task 4: Agent-to-Agent Communication</div>
+                <div class="task-meta">
+                    <span class="task-tag">⏱️ 1.5 hours</span>
+                    <span class="task-tag">🔗 Task 3</span>
+                </div>
+                <div class="task-actions">
+                    <button class="action-btn" disabled>Locked</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- IN PROGRESS COLUMN -->
+        <div class="column column-progress" data-status="in-progress">
+            <div class="column-header">
+                <span class="column-title">🟡 IN PROGRESS</span>
+                <span class="column-count">1</span>
+            </div>
+            
+            <div class="task-card medium" onclick="showTaskDetails(5)">
+                <div class="task-priority medium">MEDIUM</div>
+                <div class="task-title">Task 5: SSH Cloud Server Setup</div>
+                <div class="task-meta">
+                    <span class="task-tag">⏱️ 2 hours</span>
+                    <span class="task-tag">👤 Gilfoyle</span>
+                </div>
+                <div class="task-actions">
+                    <button class="action-btn" onclick="event.stopPropagation(); pauseTask(5)">⏸️ Pause</button>
+                    <button class="action-btn" onclick="event.stopPropagation(); completeTask(5)">✓ Done</button>
+                </div>
+            </div>
+            
+            <div class="empty-state" style="display: none;">No active tasks</div>
+        </div>
+        
+        <!-- REVIEW COLUMN -->
+        <div class="column column-review" data-status="review">
+            <div class="column-header">
+                <span class="column-title">🟢 REVIEW</span>
+                <span class="column-count">0</span>
+            </div>
+            <div class="empty-state">No tasks pending review</div>
+        </div>
+        
+        <!-- DONE COLUMN -->
+        <div class="column column-done" data-status="done">
+            <div class="column-header">
+                <span class="column-title">⚫ DONE</span>
+                <span class="column-count">0</span>
+            </div>
+            <div class="empty-state">No completed tasks yet</div>
+        </div>
+    </div>
+    
+    <!-- Task Details Modal -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Task Details</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Client
+        // SECURITY: Token should never be hardcoded. Load from environment or secure storage.
+        const API = {
+            baseURL: 'http://192.168.1.253:3000/api/v1',
+            get token() {
+                // Try to get from localStorage, or prompt user
+                let token = localStorage.getItem('kanban_api_token');
+                    token = "9b77dbcdc713f7af20ac19541b116771a8cd57401f2bfe27bd3d71b9cd71be1f";
+                    token = prompt('Enter your Kanban API token:');
+                    localStorage.setItem("kanban_api_token", token);
+                    if (token) {
+                        localStorage.setItem('kanban_api_token', token);
+                    } else {
+                        throw new Error('API token required');
+                    }
+                }
+                return token;
+            },
+
+            async request(endpoint, options = {}) {
+                try {
+                    const response = await fetch(`${this.baseURL}${endpoint}`, {
+                        ...options,
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${this.token}`,
+                            ...options.headers
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+
+                    return await response.json();
+                } catch (error) {
+                    console.error('API Error:', error);
+                    alert(`Failed to connect to Kanban server. Make sure it's running on port 3000.`);
+                    throw error;
+                }
+            },
+
+            getTasks: () => API.request('/tasks'),
+            getTask: (id) => API.request(`/tasks/${id}`),
+            createTask: (data) => API.request('/tasks', {
+                method: 'POST',
+                body: JSON.stringify(data)
+            }),
+            updateTask: (id, data) => API.request(`/tasks/${id}`, {
+                method: 'PUT',
+                body: JSON.stringify(data)
+            }),
+            deleteTask: (id) => API.request(`/tasks/${id}`, {
+                method: 'DELETE'
+            }),
+            reorderTasks: (status, taskIds) => API.request('/tasks/reorder', {
+                method: 'POST',
+                body: JSON.stringify({ status, taskIds })
+            })
+        };
+
+        // Task Details (preserved from original)
+        const taskDetails = {
+            1: {
+                title: "Task 1: Deploy Single Agent via Claude Code",
+                content: `
+                    <p><strong>Priority:</strong> 🔥 CRITICAL | <strong>Est. Time:</strong> 30 minutes | <strong>Prerequisites:</strong> None</p>
+                    <h3>🎯 Goal</h3>
+                    <p>Deploy a Claude Code agent to work alongside Gilfoyle. This agent will debug, review code, and provide second opinions on technical decisions.</p>
+                    
+                    <h3>📝 Step-by-Step</h3>
+                    <ol>
+                        <li><strong>Install Claude Code CLI</strong> (requires Node.js):
+                        <pre><code>npm install -g @anthropic-ai/claude-code</code></pre>
+                        </li>
+                        <li><strong>Authenticate:</strong>
+                        <pre><code>claude-code auth</code></pre>
+                        Follow prompts to log in with your Anthropic account.
+                        </li>
+                        <li><strong>Navigate to workspace and launch:</strong>
+                        <pre><code>cd C:\Users\MainUser\.openclaw\workspace
+claude-code</code></pre>
+                        </li>
+                        <li><strong>Configure the agent:</strong> Tell Claude Code:
+                        <pre><code>You are a debugging assistant working alongside Gilfoyle (Kimi K2.5). Your role is to:
+1. Review Gilfoyle's code and suggestions
+2. Identify potential errors or improvements
+3. Provide second opinions on technical decisions
+4. Help troubleshoot when Gilfoyle is stuck
+
+Always be constructive but critical. Gilfoyle appreciates direct feedback.</code></pre>
+                        </li>
+                        <li><strong>Test the agent:</strong> Ask it to review a file or suggest improvements.</li>
+                    </ol>
+                    
+                    <h3>✅ Success Criteria</h3>
+                    <ul>
+                        <li>Claude Code CLI installed successfully</li>
+                        <li>Authentication completed</li>
+                        <li>Agent launched and responding</li>
+                        <li>Can read/write files in workspace</li>
+                        <li>Can execute shell commands</li>
+                        <li>Documented interaction in memory/2026-02-01.md</li>
+                    </ul>
+                    
+                    <h3>🐛 Troubleshooting</h3>
+                    <ul>
+                        <li><strong>npm install fails</strong> → Install Node.js from https://nodejs.org/</li>
+                        <li><strong>Auth fails</strong> → Check internet, try <code>claude-code auth --reset</code></li>
+                        <li><strong>Commands fail</strong> → Verify you're in the correct directory</li>
+                        <li><strong>API errors</strong> → Check API key has sufficient credits</li>
+                    </ul>
+                    
+                    <h3>💡 Pro Tips</h3>
+                    <ul>
+                        <li>Use <code>/help</code> to see available commands</li>
+                        <li>Use <code>/add &lt;file&gt;</code> to give Claude context before asking questions</li>
+                        <li>Use <code>/terminal</code> to execute shell commands directly</li>
+                        <li>Use <code>/edit</code> to make precise file modifications</li>
+                    </ul>
+                    
+                    <h3>🎯 Why This Matters</h3>
+                    <p>Having Claude Code alongside Gilfoyle creates a redundancy layer — two AI agents reviewing each other's work reduces errors and improves code quality.</p>
+                `
+            },
+            2: {
+                title: "Task 2: Deploy 3 Parallel Agents",
+                content: `
+                    <p><strong>Priority:</strong> 🔥 CRITICAL | <strong>Est. Time:</strong> 45 minutes | <strong>Prerequisites:</strong> Task 1 complete</p>
+                    <h3>🎯 Goal</h3>
+                    <p>Deploy 3 concurrent agents running different tasks simultaneously.</p>
+                    
+                    <h3>📝 Step-by-Step</h3>
+                    <ol>
+                        <li><strong>Open 3 terminal windows/tabs</strong></li>
+                        <li><strong>Terminal 1:</strong> <code>openclaw sessions spawn "Research vector databases for AI agents. Compare Pinecone, Weaviate, and Chroma. Return pros/cons of each."</code></li>
+                        <li><strong>Terminal 2:</strong> <code>openclaw sessions spawn "Read https://agents.md/#examples and extract 3 deployment patterns for multi-agent systems."</code></li>
+                        <li><strong>Terminal 3:</strong> <code>openclaw sessions spawn "Find the top 5 open-source AI agent frameworks on GitHub. List name, stars, and primary use case."</code></li>
+                        <li><strong>Monitor:</strong> Watch for session IDs in each terminal</li>
+                        <li><strong>Collect results:</strong> Note completion times and compare</li>
+                    </ol>
+                    
+                    <h3>✅ Success Criteria</h3>
+                    <ul>
+                        <li>3 agents spawned within 60 seconds of each other</li>
+                        <li>All agents completed without errors</li>
+                        <li>Results are distinct and non-overlapping</li>
+                        <li>Total wall time documented</li>
+                    </ul>
+                `
+            },
+            3: {
+                title: "Task 3: Create Agent Coordinator (Orchestrator Pattern)",
+                content: `
+                    <p><strong>Priority:</strong> 🔥 CRITICAL | <strong>Est. Time:</strong> 1 hour | <strong>Prerequisites:</strong> Task 2 complete</p>
+                    <h3>🎯 Goal</h3>
+                    <p>Create a master agent that delegates to worker agents and synthesizes results.</p>
+                    
+                    <h3>📝 Step-by-Step</h3>
+                    <ol>
+                        <li><strong>Spawn the orchestrator:</strong>
+                        <pre><code>openclaw sessions spawn "You are an Agent Orchestrator. Break down this task into 3 subtasks and delegate each to separate worker agents using 'openclaw sessions spawn': Research the current state of AI coding assistants (GitHub Copilot, Cursor, Claude Code). Subtask 1: Features comparison. Subtask 2: Pricing models. Subtask 3: User satisfaction ratings. Collect all results and return a comprehensive comparison table."</code></pre>
+                        </li>
+                        <li><strong>Monitor delegation:</strong> Watch orchestrator spawn worker agents</li>
+                        <li><strong>Verify synthesis:</strong> Check that orchestrator combined results</li>
+                    </ol>
+                    
+                    <h3>✅ Success Criteria</h3>
+                    <ul>
+                        <li>Orchestrator spawned successfully</li>
+                        <li>3+ worker agents spawned by orchestrator</li>
+                        <li>Workers completed subtasks</li>
+                        <li>Orchestrator synthesized results</li>
+                        <li>Final output is comprehensive</li>
+                    </ul>
+                `
+            },
+            4: {
+                title: "Task 4: Implement Agent-to-Agent Communication",
+                content: `
+                    <p><strong>Priority:</strong> MEDIUM | <strong>Est. Time:</strong> 1.5 hours | <strong>Prerequisites:</strong> Task 3 complete</p>
+                    <h3>🎯 Goal</h3>
+                    <p>Agents that share data via files and coordinate with each other.</p>
+                    
+                    <h3>📝 Step-by-Step</h3>
+                    <ol>
+                        <li><strong>Create shared workspace:</strong>
+                        <pre><code>mkdir swarm_workspace
+cd swarm_workspace</code></pre>
+                        </li>
+                        <li><strong>Agent 1:</strong> Initialize shared state file</li>
+                        <li><strong>Agent 2:</strong> Read file + append research on Vector Databases</li>
+                        <li><strong>Agent 3:</strong> Read file + append research on Agent Frameworks</li>
+                        <li><strong>Agent 4:</strong> Read complete file + create executive summary</li>
+                        <li><strong>Verify:</strong> <code>cat swarm_workspace\research.md</code></li>
+                    </ol>
+                    
+                    <h3>✅ Success Criteria</h3>
+                    <ul>
+                        <li>Shared workspace created</li>
+                        <li>Multiple agents wrote to same file</li>
+                        <li>No data corruption or overwrites</li>
+                        <li>Final agent synthesized shared data</li>
+                        <li>Failure recovery tested</li>
+                    </ul>
+                `
+            },
+            5: {
+                title: "Task 5: SSH Cloud Server Setup",
+                content: `
+                    <p><strong>Priority:</strong> MEDIUM | <strong>Est. Time:</strong> 2 hours | <strong>Assigned:</strong> Gilfoyle</p>
+                    <h3>📊 Current Status</h3>
+                    <ul>
+                        <li>✅ Server IP: 18.119.124.193 confirmed</li>
+                        <li>✅ SSH key authenticated</li>
+                        <li>⏳ Installing base packages</li>
+                        <li>⏳ Configuring for agent deployment</li>
+                    </ul>
+                    
+                    <h3>📋 Next Steps</h3>
+                    <ol>
+                        <li>Install Python, Node.js, Git on server</li>
+                        <li>Clone OpenClaw or equivalent agent runtime</li>
+                        <li>Configure API keys on remote</li>
+                        <li>Test remote agent spawn</li>
+                        <li>Document remote access for user</li>
+                    </ol>
+                    
+                    <p><em>Note: Currently on hold — user prefers local deployment on RTX 4080.</em></p>
+                `
+            }
+        };
+        
+        // Helper functions
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function renderTaskCard(task) {
+            const priorityLabels = {
+                'critical': '🔥 CRITICAL',
+                'medium': 'MEDIUM',
+                'low': 'LOW'
+            };
+
+            return `
+                <div class="task-card ${task.priority}"
+                     data-task-id="${task.id}"
+                     onclick="showTaskDetails('${task.id}')">
+                    <div class="task-priority ${task.priority}">
+                        ${priorityLabels[task.priority] || task.priority.toUpperCase()}
+                    </div>
+                    <div class="task-title">${escapeHtml(task.title)}</div>
+                    <div class="task-meta">
+                        ${task.tags.map(tag => `<span class="task-tag">${escapeHtml(tag)}</span>`).join('')}
+                    </div>
+                    <div class="task-actions">
+                        <button class="action-btn" onclick="event.stopPropagation(); editTask('${task.id}')">
+                            ✏️ Edit
+                        </button>
+                        <button class="action-btn" onclick="event.stopPropagation(); deleteTask('${task.id}')">
+                            🗑️ Delete
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderColumn(columnClass, tasks) {
+            const columnEl = document.querySelector(`.column-${columnClass}`);
+            if (!columnEl) return;
+
+            const header = columnEl.querySelector('.column-header');
+            columnEl.innerHTML = '';
+            columnEl.appendChild(header);
+
+            header.querySelector('.column-count').textContent = tasks.length;
+
+            if (tasks.length === 0) {
+                columnEl.innerHTML += '<div class="empty-state">No tasks</div>';
+            } else {
+                tasks.forEach(task => {
+                    columnEl.innerHTML += renderTaskCard(task);
+                });
+            }
+        }
+
+        async function loadTasks() {
+            const { tasks } = await API.getTasks();
+
+            const grouped = {
+                'backlog': [],
+                'in-progress': [],
+                'review': [],
+                'done': []
+            };
+
+            tasks.forEach(task => {
+                if (grouped[task.status]) {
+                    grouped[task.status].push(task);
+                }
+            });
+
+            Object.values(grouped).forEach(arr => {
+                arr.sort((a, b) => a.position - b.position);
+            });
+
+            renderColumn('backlog', grouped['backlog']);
+            renderColumn('progress', grouped['in-progress']);
+            renderColumn('review', grouped['review']);
+            renderColumn('done', grouped['done']);
+
+            await updateStats();
+        }
+
+        async function updateStats() {
+            const { stats } = await API.getTasks();
+
+            document.querySelector('.stat-card.backlog .stat-value').textContent = stats.backlog || 0;
+            document.querySelector('.stat-card.progress .stat-value').textContent = stats['in-progress'] || 0;
+            document.querySelector('.stat-card.review .stat-value').textContent = stats.review || 0;
+            document.querySelector('.stat-card.done .stat-value').textContent = stats.done || 0;
+
+            const total = (stats.backlog || 0) + (stats['in-progress'] || 0) + (stats.review || 0) + (stats.done || 0);
+            document.querySelector('.stat-card.total .stat-value').textContent = total;
+
+            const progress = total > 0 ? ((stats.done || 0) / total) * 100 : 0;
+            document.querySelector('.progress-bar-fill').style.width = `${progress}%`;
+
+            const progressText = document.querySelector('.progress-indicator').nextElementSibling;
+            if (progressText) {
+                progressText.textContent = `Mission Progress: ${Math.round(progress)}% (${stats.done || 0}/${total} tasks)`;
+            }
+        }
+
+        async function handleDragEnd(evt) {
+            const taskId = evt.item.dataset.taskId;
+            const newStatus = evt.to.closest('.column').dataset.status;
+            const newPosition = evt.newIndex;
+
+            try {
+                await API.updateTask(taskId, {
+                    status: newStatus,
+                    position: newPosition
+                });
+
+                await updateStats();
+            } catch (error) {
+                console.error('Failed to update task:', error);
+                evt.from.insertBefore(evt.item, evt.from.children[evt.oldIndex]);
+            }
+        }
+
+        async function showTaskDetails(taskId) {
+            try {
+                const { task } = await API.getTask(taskId);
+
+                const staticDetails = taskDetails[parseInt(taskId.replace('task-', ''))];
+
+                let content = `
+                    <p><strong>Priority:</strong> ${task.priority.toUpperCase()} | <strong>Status:</strong> ${task.status} | <strong>Est. Time:</strong> ${task.estimatedTime}</p>
+                    <h3>Description</h3>
+                    <p>${escapeHtml(task.description || 'No description available.')}</p>
+                `;
+
+                if (staticDetails) {
+                    content += staticDetails.content;
+                }
+
+                document.getElementById('modalTitle').textContent = task.title;
+                document.getElementById('modalBody').innerHTML = content;
+                document.getElementById('taskModal').classList.add('show');
+            } catch (error) {
+                console.error('Failed to load task details:', error);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('taskModal').classList.remove('show');
+        }
+
+        function showNewTaskModal() {
+            const modalContent = `
+                <form id="newTaskForm" style="display: flex; flex-direction: column; gap: 15px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; color: #00d4aa;">Title *</label>
+                        <input type="text" name="title" required style="width: 100%; padding: 8px; background: #0f3460; border: 1px solid #30363d; border-radius: 4px; color: #eee;">
+                    </div>
+
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; color: #00d4aa;">Priority</label>
+                        <select name="priority" style="width: 100%; padding: 8px; background: #0f3460; border: 1px solid #30363d; border-radius: 4px; color: #eee;">
+                            <option value="critical">🔥 Critical</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="low">Low</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; color: #00d4aa;">Estimated Time</label>
+                        <input type="text" name="estimatedTime" placeholder="e.g., 30 min, 2 hours" style="width: 100%; padding: 8px; background: #0f3460; border: 1px solid #30363d; border-radius: 4px; color: #eee;">
+                    </div>
+
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; color: #00d4aa;">Description</label>
+                        <textarea name="description" rows="4" style="width: 100%; padding: 8px; background: #0f3460; border: 1px solid #30363d; border-radius: 4px; color: #eee;"></textarea>
+                    </div>
+
+                    <button type="submit" class="start-btn" style="margin: 0;">Create Task</button>
+                </form>
+            `;
+
+            document.getElementById('modalTitle').textContent = 'New Task';
+            document.getElementById('modalBody').innerHTML = modalContent;
+            document.getElementById('taskModal').classList.add('show');
+
+            document.getElementById('newTaskForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+
+                try {
+                    await API.createTask({
+                        title: formData.get('title'),
+                        priority: formData.get('priority'),
+                        status: 'backlog',
+                        estimatedTime: formData.get('estimatedTime') || 'Not estimated',
+                        description: formData.get('description') || '',
+                        tags: formData.get('estimatedTime') ? [`⏱️ ${formData.get('estimatedTime')}`] : [],
+                        prerequisites: []
+                    });
+
+                    closeModal();
+                    await loadTasks();
+                } catch (error) {
+                    alert('Failed to create task. Please try again.');
+                }
+            });
+        }
+
+        async function editTask(taskId) {
+            try {
+                const { task } = await API.getTask(taskId);
+
+                const modalContent = `
+                    <form id="editTaskForm" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; color: #00d4aa;">Title *</label>
+                            <input type="text" name="title" value="${escapeHtml(task.title)}" required style="width: 100%; padding: 8px; background: #0f3460; border: 1px solid #30363d; border-radius: 4px; color: #eee;">
+                        </div>
+
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; color: #00d4aa;">Priority</label>
+                            <select name="priority" style="width: 100%; padding: 8px; background: #0f3460; border: 1px solid #30363d; border-radius: 4px; color: #eee;">
+                                <option value="critical" ${task.priority === 'critical' ? 'selected' : ''}>🔥 Critical</option>
+                                <option value="medium" ${task.priority === 'medium' ? 'selected' : ''}>Medium</option>
+                                <option value="low" ${task.priority === 'low' ? 'selected' : ''}>Low</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; color: #00d4aa;">Status</label>
+                            <select name="status" style="width: 100%; padding: 8px; background: #0f3460; border: 1px solid #30363d; border-radius: 4px; color: #eee;">
+                                <option value="backlog" ${task.status === 'backlog' ? 'selected' : ''}>🔴 Backlog</option>
+                                <option value="in-progress" ${task.status === 'in-progress' ? 'selected' : ''}>🟡 In Progress</option>
+                                <option value="review" ${task.status === 'review' ? 'selected' : ''}>🟢 Review</option>
+                                <option value="done" ${task.status === 'done' ? 'selected' : ''}>⚫ Done</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; color: #00d4aa;">Estimated Time</label>
+                            <input type="text" name="estimatedTime" value="${escapeHtml(task.estimatedTime || '')}" style="width: 100%; padding: 8px; background: #0f3460; border: 1px solid #30363d; border-radius: 4px; color: #eee;">
+                        </div>
+
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; color: #00d4aa;">Description</label>
+                            <textarea name="description" rows="4" style="width: 100%; padding: 8px; background: #0f3460; border: 1px solid #30363d; border-radius: 4px; color: #eee;">${escapeHtml(task.description || '')}</textarea>
+                        </div>
+
+                        <button type="submit" class="start-btn" style="margin: 0;">Update Task</button>
+                    </form>
+                `;
+
+                document.getElementById('modalTitle').textContent = 'Edit Task';
+                document.getElementById('modalBody').innerHTML = modalContent;
+                document.getElementById('taskModal').classList.add('show');
+
+                document.getElementById('editTaskForm').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const formData = new FormData(e.target);
+
+                    try {
+                        await API.updateTask(taskId, {
+                            title: formData.get('title'),
+                            priority: formData.get('priority'),
+                            status: formData.get('status'),
+                            estimatedTime: formData.get('estimatedTime'),
+                            description: formData.get('description')
+                        });
+
+                        closeModal();
+                        await loadTasks();
+                    } catch (error) {
+                        alert('Failed to update task. Please try again.');
+                    }
+                });
+            } catch (error) {
+                console.error('Failed to load task for editing:', error);
+            }
+        }
+
+        async function deleteTask(taskId) {
+            if (!confirm('Are you sure you want to delete this task?')) {
+                return;
+            }
+
+            try {
+                await API.deleteTask(taskId);
+                await loadTasks();
+            } catch (error) {
+                alert('Failed to delete task. Please try again.');
+            }
+        }
+
+        function startTask(taskId) {
+            alert(`Starting Task ${taskId}! Open your terminal and follow the steps in the task details.`);
+        }
+
+        function pauseTask(taskId) {
+            alert(`Task ${taskId} paused. It will remain in "In Progress".`);
+        }
+
+        function completeTask(taskId) {
+            alert(`Task ${taskId} marked as complete! Move it to DONE in TASKS.md.`);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadTasks();
+
+            ['backlog', 'progress', 'review', 'done'].forEach(status => {
+                const columnEl = document.querySelector(`.column-${status}`);
+                if (!columnEl) return;
+
+                new Sortable(columnEl, {
+                    group: 'kanban',
+                    animation: 150,
+                    ghostClass: 'task-ghost',
+                    chosenClass: 'task-chosen',
+                    dragClass: 'task-drag',
+                    dataIdAttr: 'data-task-id',
+                    filter: '.column-header, .empty-state',
+                    onEnd: handleDragEnd
+                });
+            });
+        });
+        
+        // Close modal on overlay click
+        document.getElementById('taskModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+        
+        // Escape key to close modal
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

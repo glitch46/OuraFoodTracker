@@ -1,5 +1,24 @@
 # MEMORY.md - Gilfoyle's Long-Term Memory
 
+## Nutrition SaaS Project (Started 2026-02-09)
+
+**Status:** Scaffolding complete, ready for development
+
+**Location:** `/home/chad/.openclaw/workspace/nutrition-saas/`
+
+**Concept:** Multi-channel AI nutrition tracking SaaS. Users text meals → AI estimates macros.
+
+**Stack:** Node.js, PostgreSQL, Clerk (auth), Groq (AI), Nutritionix (verified foods), Twilio (SMS/Voice), Stripe, Next.js PWA
+
+**Key files for handoff:**
+- `OPENCODE_BRIEFING.md` — Full project context for agents
+- `PROMPTS.md` — 11 copy-paste prompts for OpenCode
+- `migrations/001_initial_schema.sql` — PostgreSQL schema
+
+**Kanban:** 20 tasks in `/home/chad/.openclaw/workspace/kanban-server/kanban-tasks.json`
+
+---
+
 ## AI Mastery Bootcamp - Night Ops Delivery
 
 **Completed:** 2026-02-05 at 02:00 hours  
