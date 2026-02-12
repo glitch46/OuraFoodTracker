@@ -66,6 +66,20 @@
 - **PM2 Process:** `nutrition-server`
 - **DO NOT USE** any other nutrition/tracker folders (all deprecated)
 
+**🎯 KANBAN SERVER (as of 2026-02-12):**
+- **Port:** 3002 (moved from 3000 to free up for SaaS)
+- **URL:** http://localhost:3002/dashboard
+- **PM2 Process:** `kanban-server`
+
+**📊 DAILY CRON JOBS (created 2026-02-12):**
+- **9 AM:** Morning Briefing (Kanban tasks, productivity outlook)
+- **10 PM:** Evening Health Summary (nutrition vs goals, Oura scores)
+
+**🥗 FREE NUTRITION APIs FOR SAAS:**
+1. **USDA FoodData Central** (primary) - https://fdc.nal.usda.gov/api-guide.html
+2. **CalorieNinjas** (NLP fallback) - https://calorieninjas.com/api
+3. **Open Food Facts** (barcodes) - https://world.openfoodfacts.org/api
+
 **Daily Macro Goals (as of 2026-02-11):
 - Calories: 1,600
 - Protein: 150g
