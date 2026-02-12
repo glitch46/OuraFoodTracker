@@ -66,11 +66,17 @@
 - **PM2 Process:** `nutrition-server`
 - **DO NOT USE** any other nutrition/tracker folders (all deprecated)
 
-**Daily Macro Goals (as of 2026-02-05):
+**Daily Macro Goals (as of 2026-02-11):
 - Calories: 1,600
 - Protein: 150g
 - Carbs: 150g
 - Fat: 70g
+
+**PROTOCOL: Auto-add food to Helix Tracker**
+- **Rule:** Whenever user mentions food items, meals, or ingredients → automatically add to Helix tracker
+- **No confirmation needed:** Just log it and report the macros
+- **Estimation:** Use reasonable macro estimates when exact values unknown
+- **API:** POST to `http://localhost:3001/api/v1/entries/YYYY-MM-DD`
 
 **When user says to add/log/track food, nutrition, or activity:**
 

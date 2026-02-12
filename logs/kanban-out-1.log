@@ -197,3 +197,73 @@ SIGINT received. Shutting down gracefully...
 2026-02-10 19:36:39 -06:00: CORS allowed for no-origin request
 2026-02-10 19:56:50 -06:00: CORS Middleware - Origin: undefined
 2026-02-10 19:56:50 -06:00: CORS allowed for no-origin request
+2026-02-10 22:41:25 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 22:41:25 -06:00: CORS allowed for no-origin request
+2026-02-10 22:41:25 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 22:41:25 -06:00: CORS allowed for no-origin request
+2026-02-10 22:41:26 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 22:41:26 -06:00: CORS allowed for no-origin request
+2026-02-10 22:41:26 -06:00: CORS Middleware - Origin: undefined
+2026-02-10 22:41:26 -06:00: CORS allowed for no-origin request
+2026-02-11 10:10:52 -06:00: [dotenv@17.2.3] injecting env (3) from .env -- tip: 🔄 add secrets lifecycle management: https://dotenvx.com/ops
+2026-02-11 10:10:52 -06:00: 
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   🎯 KANBAN SERVER RUNNING                                ║
+║                                                           ║
+║   Port: 3000                                             ║
+║   URL: http://localhost:3000                             ║
+║   Health: http://localhost:3000/health                   ║
+║   API: http://localhost:3000/api/v1/tasks                ║
+║                                                           ║
+║   Press Ctrl+C to stop                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+  
+2026-02-11 10:11:00 -06:00: [dotenv@17.2.3] injecting env (3) from .env -- tip: 🛠️  run anywhere with `dotenvx run -- yourcommand`
+2026-02-11 10:11:00 -06:00: 
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   🎯 KANBAN SERVER RUNNING                                ║
+║                                                           ║
+║   Port: 3000                                             ║
+║   URL: http://localhost:3000                             ║
+║   Health: http://localhost:3000/health                   ║
+║   API: http://localhost:3000/api/v1/tasks                ║
+║                                                           ║
+║   Press Ctrl+C to stop                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+  
+2026-02-11 10:11:07 -06:00: [dotenv@17.2.3] injecting env (3) from .env -- tip: ⚙️  override existing env vars with { override: true }
+2026-02-11 10:11:07 -06:00: 
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   🎯 KANBAN SERVER RUNNING                                ║
+║                                                           ║
+║   Port: 3000                                             ║
+║   URL: http://localhost:3000                             ║
+║   Health: http://localhost:3000/health                   ║
+║   API: http://localhost:3000/api/v1/tasks                ║
+║                                                           ║
+║   Press Ctrl+C to stop                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+  
+2026-02-11 10:11:14 -06:00: [dotenv@17.2.3] injecting env (3) from .env -- tip: 🔐 encrypt with Dotenvx: https://dotenvx.com
+2026-02-11 10:11:14 -06:00: 
+╔═══════════════════════════════════════════════════════════╗
+║                                                           ║
+║   🎯 KANBAN SERVER RUNNING                                ║
+║                                                           ║
+║   Port: 3000                                             ║
+║   URL: http://localhost:3000                             ║
+║   Health: http://localhost:3000/health                   ║
+║   API: http://localhost:3000/api/v1/tasks                ║
+║                                                           ║
+║   Press Ctrl+C to stop                                    ║
+║                                                           ║
+╚═══════════════════════════════════════════════════════════╝
+  
+2026-02-11 10:11:45 -06:00: 
+SIGINT received. Shutting down gracefully...
