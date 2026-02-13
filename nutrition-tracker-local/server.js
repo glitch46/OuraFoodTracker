@@ -196,6 +196,7 @@ app.get('/api/v1/oura/:date', async (req, res) => {
   try {
     const { date } = req.params;
     const scores = await dbGet('SELECT * FROM oura_scores WHERE date = ?', [date]);
+    console.log(`📊 Oura query for ${date}:`, scores);
     res.json(scores || {});
   } catch (error) {
     console.error('Error fetching Oura scores:', error);
@@ -368,6 +369,20 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Debug endpoint
+app.get('/api/debug/oura/:date', async (req, res) => {
+  try {
+    const { date } = req.params;
+    console.log(`[DEBUG] Testing query for date: ${date}`);
+    const scores = await dbGet('SELECT * FROM oura_scores WHERE date = ?', [date]);
+    console.log(`[DEBUG] Query returned:`, JSON.stringify(scores));
+    res.json({ date, scores, rawScore: scores });
+  } catch (error) {
+    console.error('[DEBUG] Error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // ============================================================
 // SCHEDULED TASKS
 // ============================================================
@@ -375,7 +390,7 @@ app.get('/api/health', (req, res) => {
 // Schedule Oura sync at 11:55 PM daily
 cron.schedule('55 23 * * *', () => {
   console.log('⏰ Running scheduled Oura sync at 11:55 PM...');
-  exec('node oura-sync.js', (error, stdout, stderr) => {
+  exec('node oura-sync.js', { cwd: __dirname }, (error, stdout, stderr) => {
     if (error) {
       console.error('❌ Oura sync error:', error);
       return;
@@ -388,7 +403,7 @@ cron.schedule('55 23 * * *', () => {
 // Schedule Oura sync at 10:00 AM daily
 cron.schedule('0 10 * * *', () => {
   console.log('⏰ Running scheduled Oura sync at 10:00 AM...');
-  exec('node oura-sync.js', (error, stdout, stderr) => {
+  exec('node oura-sync.js', { cwd: __dirname }, (error, stdout, stderr) => {
     if (error) {
       console.error('❌ Oura sync error:', error);
       return;
@@ -401,7 +416,7 @@ cron.schedule('0 10 * * *', () => {
 // Schedule Oura sync at 10:00 PM daily
 cron.schedule('0 22 * * *', () => {
   console.log('⏰ Running scheduled Oura sync at 10:00 PM...');
-  exec('node oura-sync.js', (error, stdout, stderr) => {
+  exec('node oura-sync.js', { cwd: __dirname }, (error, stdout, stderr) => {
     if (error) {
       console.error('❌ Oura sync error:', error);
       return;
