@@ -8,25 +8,27 @@ Skills define _how_ tools work. This file is for _your_ specifics — the stuff 
 
 **When user says:** "add food", "log meal", "track nutrition", "add to helix/tracker"
 
-**API Endpoint:** `http://localhost:3001/api/v1/entries/{YYYY-MM-DD}`
+**Dashboard:** http://192.168.1.253:3002/
+**Server files:** `/home/chad/.openclaw/workspace/nutrition-tracker-local/`
+**DB:** `/home/chad/.openclaw/workspace/nutrition-tracker-local/nutrition.db`
 
-**Add Entry:**
+### ✅ CANONICAL LOGGING COMMAND (always use this):
 ```bash
-curl -X POST "http://localhost:3001/api/v1/entries/YYYY-MM-DD" \
-  -H "Content-Type: application/json" \
-  -d '{"meal_type": "breakfast|lunch|dinner|snack", "food_name": "Food Name", "calories": 0, "protein": 0, "carbs": 0, "fat": 0}'
+node /home/chad/.openclaw/workspace/nutrition-tracker-local/add-entry.js \
+  --date YYYY-MM-DD \
+  --meal_type breakfast|lunch|dinner|snack \
+  --food_name "Food Name" \
+  --calories N --protein N --carbs N --fat N
 ```
 
-**View Day:**
+### Example (multiple items):
 ```bash
-curl "http://localhost:3001/api/v1/entries/YYYY-MM-DD"
+node /home/chad/.openclaw/workspace/nutrition-tracker-local/add-entry.js --date 2026-02-13 --meal_type dinner --food_name "Seared tuna steak" --calories 240 --protein 40 --carbs 0 --fat 7
 ```
 
 **meal_type options:** breakfast, lunch, dinner, snack
-
-**Estimate macros** if user doesn't provide them. Use your training data for common foods.
-
-**Dashboard:** http://192.168.1.253:3001/
+**Estimate macros** if user doesn't provide them. Use training data for common foods.
+**Run one command per food item.** Each call inserts one row into nutrition_entries.
 
 ---
 

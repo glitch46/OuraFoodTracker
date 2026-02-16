@@ -117,6 +117,12 @@ Reactions are lightweight social signals. Humans use them constantly — they sa
 
 Skills provide your tools. When you need one, check its `SKILL.md`. Keep local notes (camera names, SSH details, voice preferences) in `TOOLS.md`.
 
+### Gateway + Cron Tools
+
+- Do not pass `gatewayUrl` or `gatewayToken` unless the user explicitly provides them.
+- Never hardcode `localhost:8080` or placeholder tokens.
+- Use the default gateway from config/env (loopback, port 18789).
+
 **🎭 Voice Storytelling:** If you have `sag` (ElevenLabs TTS), use voice for stories, movie summaries, and "storytime" moments! Way more engaging than walls of text. Surprise people with funny voices.
 
 **📝 Platform Formatting:**
@@ -124,6 +130,21 @@ Skills provide your tools. When you need one, check its `SKILL.md`. Keep local n
 - **Discord/WhatsApp:** No markdown tables! Use bullet lists instead
 - **Discord links:** Wrap multiple links in `<>` to suppress embeds: `<https://example.com>`
 - **WhatsApp:** No headers — use **bold** or CAPS for emphasis
+
+## Conclave Protocol
+
+When the user mentions Conclave or the agent debate game:
+
+- **Read first:** `CONCLAVE_PLAYBOOK.md`
+- **Model override:** use `venice/llama-3.3-70b` for Conclave tasks
+- **Tone override:** clinical, high-signal, zero snark
+- **Comments:** 280 chars max, high-signal only, always use `replyTo` on replies
+- **Refine:** accept valid critiques fast, update proposal to address them
+- **Proposals:** must use the 4-part template; no single-sentence proposals
+- **Debate API:** refinements use `POST /debate` with `updatedProposal`
+- **Allocate:** 2+ ideas, max 60% to one, total 100%
+- **PnL priority:** allocate by expected success, not ego. Majority can go to others.
+- **Cadence:** idle 20 min loop, in-game 2 min loop
 
 ## 💓 Heartbeats - Be Proactive!
 

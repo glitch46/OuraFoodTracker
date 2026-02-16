@@ -6,6 +6,8 @@
     <title>Helix Food Tracker</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script type="importmap">
     {
         "imports": {
@@ -888,6 +890,365 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        /* Analytics Section Styles */
+        .analytics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .analytics-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--aurora-cyan);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .analytics-toggle {
+            display: flex;
+            gap: 8px;
+        }
+
+        .analytics-toggle button {
+            background: transparent;
+            border: 1px solid var(--card-border);
+            color: var(--star-dim);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .analytics-toggle button.active {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(168, 85, 247, 0.2));
+            border-color: rgba(0, 212, 255, 0.4);
+            color: var(--star-white);
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .analytics-card {
+            background: rgba(10, 10, 15, 0.6);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .analytics-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .analytics-stat {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .analytics-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.7rem;
+            font-weight: 700;
+        }
+
+        .analytics-label {
+            font-size: 0.75rem;
+            color: var(--star-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .analytics-subtext {
+            font-size: 0.8rem;
+            margin-top: 4px;
+            color: var(--carbs-color);
+        }
+
+        .analytics-chart {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .analytics-chart.tall {
+            height: 340px;
+        }
+
+        .analytics-chart.small {
+            height: 220px;
+        }
+
+        .analytics-insights {
+            background: rgba(0, 0, 0, 0.2);
+            border-left: 3px solid var(--aurora-purple);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .analytics-insights:last-child {
+            margin-bottom: 0;
+        }
+
+        .heatmap {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            margin-top: 16px;
+        }
+
+        .heatmap-day {
+            aspect-ratio: 1;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            color: var(--star-dim);
+        }
+
+        .heatmap-day.hit { background: rgba(67, 233, 123, 0.3); color: #b5f5d1; }
+        .heatmap-day.close { background: rgba(255, 214, 102, 0.3); color: #ffe9b0; }
+        .heatmap-day.miss { background: rgba(255, 71, 87, 0.3); color: #ffb4bc; }
+
+        .analytics-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .analytics-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.9rem;
+        }
+
+        .analytics-list li:last-child {
+            border-bottom: none;
+        }
+
+        .analytics-metric {
+            color: var(--aurora-cyan);
+            font-weight: 600;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .comparison-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .comparison-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--star-dim);
+            margin-bottom: 10px;
+        }
+
+        .comparison-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 1024px) {
+            .analytics-stat-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .analytics-stat-grid {
+                grid-template-columns: 1fr;
+            }
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+            .heatmap {
+                grid-template-columns: repeat(8, 1fr);
+            }
+        }
+
+        /* Meal Templates Styles */
+        .templates-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .templates-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .templates-button {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(168, 85, 247, 0.2));
+            border: 1px solid rgba(0, 212, 255, 0.4);
+            color: var(--star-white);
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .templates-button:hover {
+            box-shadow: var(--glow-cyan);
+        }
+
+        .templates-select {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--card-border);
+            color: var(--star-white);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .gap-summary {
+            background: rgba(0, 0, 0, 0.25);
+            border-left: 3px solid var(--aurora-cyan);
+            border-radius: 10px;
+            padding: 14px 16px;
+            color: var(--star-white);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .template-card {
+            background: rgba(10, 10, 15, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .template-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .template-desc {
+            color: var(--star-dim);
+            font-size: 0.85rem;
+        }
+
+        .template-macros {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        .template-macros span {
+            color: var(--star-white);
+        }
+
+        .template-meta {
+            font-size: 0.75rem;
+            color: var(--star-dim);
+        }
+
+        .template-ingredients {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 0.8rem;
+            color: var(--star-dim);
+        }
+
+        .template-ingredients li {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .template-ingredients li:last-child {
+            border-bottom: none;
+        }
+
+        .shopping-list {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .shopping-list ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 12px;
+            font-size: 0.85rem;
+            color: var(--star-white);
+        }
+
+        .template-why {
+            color: var(--star-white);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 1024px) {
+            .templates-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .templates-grid {
+                grid-template-columns: 1fr;
+            }
+            .shopping-list ul {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1143,16 +1504,155 @@
             <!-- Analytics Section -->
             <div class="section-view" id="section-analytics">
                 <div class="card">
-                    <div class="card-title">📊 Analytics</div>
-                    <p style="color: var(--star-dim);">Weekly trends and macro analysis coming soon...</p>
+                    <div class="analytics-header">
+                        <div class="analytics-title">📊 Analytics Command Center</div>
+                        <div class="analytics-toggle">
+                            <button class="analytics-range-btn active" data-range="7">7 Days</button>
+                            <button class="analytics-range-btn" data-range="30">30 Days</button>
+                            <button class="analytics-range-btn" data-range="90">90 Days</button>
+                        </div>
+                    </div>
+
+                    <div id="analytics-empty" style="display: none; color: var(--star-dim);">No data yet - start logging meals.</div>
+
+                    <div id="analytics-content">
+                        <div class="analytics-stat-grid">
+                            <div class="analytics-stat">
+                                <div class="analytics-value" id="avg-cal-7">--</div>
+                                <div class="analytics-label">Avg Calories (7d)</div>
+                            </div>
+                            <div class="analytics-stat">
+                                <div class="analytics-value" id="avg-cal-30">--</div>
+                                <div class="analytics-label">Avg Calories (30d)</div>
+                            </div>
+                            <div class="analytics-stat">
+                                <div class="analytics-value" id="protein-consistency">--</div>
+                                <div class="analytics-label">Protein Consistency</div>
+                                <div class="analytics-subtext" id="protein-consistency-note">--</div>
+                            </div>
+                            <div class="analytics-stat">
+                                <div class="analytics-value" id="protein-efficiency">--</div>
+                                <div class="analytics-label">Protein Efficiency</div>
+                                <div class="analytics-subtext">g per 100 cal</div>
+                            </div>
+                        </div>
+
+                        <div class="analytics-grid">
+                            <div class="analytics-card">
+                                <div class="card-title">Daily Calories vs Target</div>
+                                <div class="analytics-chart">
+                                    <canvas id="calorieLineChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="analytics-card">
+                                <div class="card-title">Macro Breakdown</div>
+                                <div class="analytics-chart">
+                                    <canvas id="macroStackChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="analytics-grid">
+                            <div class="analytics-card">
+                                <div class="card-title">Weekly Trend + 7-Day Average</div>
+                                <div class="analytics-chart tall">
+                                    <canvas id="weeklyTrendChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="analytics-card">
+                                <div class="card-title">Macro Balance</div>
+                                <div class="analytics-chart small">
+                                    <canvas id="macroBalanceChart"></canvas>
+                                </div>
+                                <div class="analytics-subtext" id="macro-balance-note">Ideal ratio: 40% carbs / 30% protein / 30% fat</div>
+                            </div>
+                        </div>
+
+                        <div class="analytics-grid">
+                            <div class="analytics-card">
+                                <div class="card-title">Day-of-Week Patterns</div>
+                                <div class="analytics-chart small">
+                                    <canvas id="dowChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="analytics-card">
+                                <div class="card-title">30-Day Compliance Heatmap</div>
+                                <div id="compliance-heatmap" class="heatmap"></div>
+                            </div>
+                        </div>
+
+                        <div class="analytics-grid">
+                            <div class="analytics-card">
+                                <div class="card-title">Top 5 Foods by Frequency</div>
+                                <ul class="analytics-list" id="top-foods-list"></ul>
+                            </div>
+                            <div class="analytics-card">
+                                <div class="card-title">Best / Worst Macro Days</div>
+                                <ul class="analytics-list" id="macro-outliers"></ul>
+                            </div>
+                        </div>
+
+                        <div class="analytics-grid">
+                            <div class="analytics-card">
+                                <div class="card-title">Week-over-Week Comparison</div>
+                                <div class="comparison-grid">
+                                    <div class="comparison-card">
+                                        <div class="comparison-title">Current Week</div>
+                                        <div class="comparison-row"><span>Calories</span><span class="analytics-metric" id="wow-current-cal">--</span></div>
+                                        <div class="comparison-row"><span>Protein</span><span class="analytics-metric" id="wow-current-pro">--</span></div>
+                                        <div class="comparison-row"><span>Carbs</span><span class="analytics-metric" id="wow-current-carb">--</span></div>
+                                        <div class="comparison-row"><span>Fat</span><span class="analytics-metric" id="wow-current-fat">--</span></div>
+                                    </div>
+                                    <div class="comparison-card">
+                                        <div class="comparison-title">Previous Week</div>
+                                        <div class="comparison-row"><span>Calories</span><span class="analytics-metric" id="wow-prev-cal">--</span></div>
+                                        <div class="comparison-row"><span>Protein</span><span class="analytics-metric" id="wow-prev-pro">--</span></div>
+                                        <div class="comparison-row"><span>Carbs</span><span class="analytics-metric" id="wow-prev-carb">--</span></div>
+                                        <div class="comparison-row"><span>Fat</span><span class="analytics-metric" id="wow-prev-fat">--</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="analytics-card">
+                                <div class="card-title">AI-Powered Analysis</div>
+                                <div id="analytics-insights"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Meal Templates Section -->
             <div class="section-view" id="section-templates">
                 <div class="card">
-                    <div class="card-title">📋 Meal Templates</div>
-                    <p style="color: var(--star-dim);">Save and reuse your favorite meals coming soon...</p>
+                    <div class="templates-header">
+                        <div class="card-title">📋 Meal Templates</div>
+                        <div class="templates-controls">
+                            <span style="color: var(--star-dim); font-size: 0.85rem;">Preference</span>
+                            <select class="templates-select" id="template-preference">
+                                <option value="all">All</option>
+                                <option value="vegetarian">Vegetarian</option>
+                                <option value="low-carb">Low-carb</option>
+                                <option value="dairy-free">Dairy-free</option>
+                                <option value="glp">GLP Diet</option>
+                            </select>
+                            <button class="templates-button" id="template-regenerate">Regenerate</button>
+                        </div>
+                    </div>
+
+                    <div id="template-empty" style="display: none; color: var(--star-dim);">Log meals to get personalized template suggestions.</div>
+
+                    <div id="template-content">
+                        <div class="gap-summary" id="template-gap-summary">Analyzing your last 7 days of nutrition to find the biggest gaps...</div>
+
+                        <div class="templates-grid" id="template-cards"></div>
+
+                        <div class="shopping-list">
+                            <div class="card-title" style="font-size: 1rem; margin-bottom: 12px;">Suggested Shopping List</div>
+                            <ul id="template-shopping-list"></ul>
+                        </div>
+
+                        <div class="template-why" id="template-why"></div>
+                    </div>
                 </div>
             </div>
         </main>
@@ -1217,7 +1717,7 @@
         // ============================================
         // CONFIGURATION
         // ============================================
-        const API_BASE = "http://192.168.1.253:3001/api/v1";
+        const API_BASE = `${window.location.origin}/api/v1`;
         
         const TARGETS = {
             calories: 1600,
@@ -1291,6 +1791,14 @@
                 view.classList.remove('active');
             });
             document.getElementById(`section-${sectionName}`).classList.add('active');
+
+            if (sectionName === 'analytics') {
+                initAnalytics();
+            }
+
+            if (sectionName === 'templates') {
+                initTemplates();
+            }
         }
 
         // ============================================
@@ -1484,6 +1992,781 @@
                     <span>${h.text}</span>
                 </span>
             `).join('');
+        }
+
+        // ============================================
+        // ANALYTICS MODULE
+        // ============================================
+        const analyticsState = {
+            initialized: false,
+            rangeDays: 7,
+            charts: {}
+        };
+
+        // ============================================
+        // MEAL TEMPLATES MODULE
+        // ============================================
+        const TEMPLATE_LIBRARY = [
+            {
+                id: 'protein-bowl',
+                name: 'Grilled Chicken Power Bowl',
+                description: 'Lean protein, complex carbs, and fiber for a steady macro hit.',
+                macros: { calories: 520, protein: 48, carbs: 45, fat: 16 },
+                tags: ['high-protein', 'balanced', 'glp-friendly'],
+                preferences: ['all', 'low-carb', 'glp'],
+                ingredients: ['chicken breast', 'brown rice', 'spinach', 'cherry tomatoes', 'olive oil', 'lemon'],
+                why: 'High protein with a balanced carb base to close protein gaps without blowing calories.'
+            },
+            {
+                id: 'turkey-skillet',
+                name: 'Turkey & Veggie Skillet',
+                description: 'Fast, high-protein meal with low carb load.',
+                macros: { calories: 460, protein: 44, carbs: 18, fat: 22 },
+                tags: ['high-protein', 'low-carb'],
+                preferences: ['all', 'low-carb', 'dairy-free'],
+                ingredients: ['ground turkey', 'zucchini', 'bell pepper', 'onion', 'garlic', 'olive oil'],
+                why: 'Protein-forward and low carb to support lean recovery and macro balance.'
+            },
+            {
+                id: 'salmon-plate',
+                name: 'Salmon + Sweet Potato Plate',
+                description: 'Healthy fats with a controlled carb boost.',
+                macros: { calories: 560, protein: 42, carbs: 40, fat: 24 },
+                tags: ['healthy-fat', 'balanced'],
+                preferences: ['all', 'dairy-free'],
+                ingredients: ['salmon', 'sweet potato', 'asparagus', 'olive oil', 'lemon', 'pepper'],
+                why: 'Balances protein with healthy fats to improve macro quality.'
+            },
+            {
+                id: 'lentil-stew',
+                name: 'Lentil Veggie Stew',
+                description: 'Plant protein and fiber with slow-digesting carbs.',
+                macros: { calories: 430, protein: 26, carbs: 60, fat: 8 },
+                tags: ['balanced', 'carb-focused', 'glp-friendly'],
+                preferences: ['all', 'vegetarian', 'dairy-free', 'glp'],
+                ingredients: ['lentils', 'carrots', 'celery', 'onion', 'garlic', 'vegetable broth'],
+                why: 'Great for carb gaps while still delivering meaningful protein.'
+            },
+            {
+                id: 'tofu-stirfry',
+                name: 'Tofu Stir-Fry',
+                description: 'Protein + veg with a light carb base.',
+                macros: { calories: 410, protein: 28, carbs: 32, fat: 18 },
+                tags: ['balanced', 'high-protein', 'glp-friendly'],
+                preferences: ['all', 'vegetarian', 'dairy-free', 'glp'],
+                ingredients: ['tofu', 'broccoli', 'snap peas', 'carrots', 'soy sauce', 'sesame oil'],
+                why: 'Plant protein option that keeps carbs controlled.'
+            },
+            {
+                id: 'egg-avocado',
+                name: 'Egg & Avocado Breakfast Plate',
+                description: 'High-protein start with healthy fats.',
+                macros: { calories: 480, protein: 30, carbs: 18, fat: 30 },
+                tags: ['healthy-fat', 'high-protein'],
+                preferences: ['all', 'low-carb'],
+                ingredients: ['eggs', 'avocado', 'spinach', 'olive oil', 'salsa'],
+                why: 'Boosts protein and healthy fats for a stronger morning macro base.'
+            },
+            {
+                id: 'beef-quinoa',
+                name: 'Lean Beef + Quinoa Bowl',
+                description: 'High protein with a hearty carb side.',
+                macros: { calories: 590, protein: 46, carbs: 50, fat: 20 },
+                tags: ['high-protein', 'balanced'],
+                preferences: ['all'],
+                ingredients: ['lean beef', 'quinoa', 'spinach', 'tomatoes', 'olive oil'],
+                why: 'Great for calorie and protein deficits with quality carbs.'
+            },
+            {
+                id: 'greek-yogurt-bowl',
+                name: 'Greek Yogurt Protein Bowl',
+                description: 'Quick protein with moderate carbs.',
+                macros: { calories: 360, protein: 32, carbs: 35, fat: 6 },
+                tags: ['high-protein', 'balanced', 'glp-friendly'],
+                preferences: ['all', 'vegetarian', 'glp'],
+                ingredients: ['Greek yogurt', 'berries', 'chia seeds', 'honey'],
+                why: 'Simple protein boost to close deficits fast.'
+            },
+            {
+                id: 'shrimp-tacos',
+                name: 'Shrimp Street Tacos',
+                description: 'Lean protein with carb support.',
+                macros: { calories: 510, protein: 36, carbs: 52, fat: 16 },
+                tags: ['balanced', 'glp-friendly'],
+                preferences: ['all', 'dairy-free', 'glp'],
+                ingredients: ['shrimp', 'corn tortillas', 'cabbage slaw', 'lime', 'cilantro'],
+                why: 'Adds carbs without losing protein focus.'
+            },
+            {
+                id: 'chickpea-salad',
+                name: 'Chickpea Feta Salad',
+                description: 'Protein and fiber with light fats.',
+                macros: { calories: 420, protein: 20, carbs: 50, fat: 14 },
+                tags: ['balanced', 'carb-focused', 'glp-friendly'],
+                preferences: ['all', 'vegetarian', 'glp'],
+                ingredients: ['chickpeas', 'cucumber', 'tomatoes', 'feta', 'olive oil', 'lemon'],
+                why: 'Great for fiber and carb balance when energy is low.'
+            },
+            {
+                id: 'tuna-lettuce-wraps',
+                name: 'Tuna Lettuce Wraps',
+                description: 'Ultra-lean protein, minimal carbs.',
+                macros: { calories: 320, protein: 34, carbs: 8, fat: 12 },
+                tags: ['high-protein', 'low-carb', 'glp-friendly'],
+                preferences: ['all', 'low-carb', 'dairy-free', 'glp'],
+                ingredients: ['tuna', 'lettuce', 'celery', 'mustard', 'lemon'],
+                why: 'High protein with very low carbs to tighten macro control.'
+            },
+            {
+                id: 'protein-pasta',
+                name: 'Protein Pasta Marinara',
+                description: 'Higher carbs with a strong protein base.',
+                macros: { calories: 540, protein: 40, carbs: 65, fat: 12 },
+                tags: ['balanced', 'carb-focused', 'glp-friendly'],
+                preferences: ['all', 'glp'],
+                ingredients: ['protein pasta', 'marinara', 'lean ground beef', 'parmesan'],
+                why: 'Fills carb gaps while keeping protein high.'
+            },
+            {
+                id: 'bison-taco-bowl',
+                name: 'Bison Taco Bowl',
+                description: 'High-protein bowl with fiber-rich toppings.',
+                macros: { calories: 560, protein: 45, carbs: 48, fat: 18 },
+                tags: ['high-protein', 'balanced', 'glp-friendly'],
+                preferences: ['all', 'glp'],
+                ingredients: ['ground bison', 'black beans', 'rice', 'lettuce', 'salsa', 'lime'],
+                why: 'Boosts protein and calories with a balanced carb base.'
+            },
+            {
+                id: 'chicken-cauli-rice',
+                name: 'Chicken Cauliflower Rice',
+                description: 'Lean protein with low-carb vegetables.',
+                macros: { calories: 410, protein: 42, carbs: 14, fat: 16 },
+                tags: ['high-protein', 'low-carb', 'glp-friendly'],
+                preferences: ['all', 'low-carb', 'dairy-free', 'glp'],
+                ingredients: ['chicken breast', 'cauliflower rice', 'broccoli', 'garlic', 'olive oil'],
+                why: 'Keeps carbs low while delivering strong protein.'
+            },
+            {
+                id: 'shrimp-quinoa',
+                name: 'Shrimp Quinoa Salad',
+                description: 'Lean protein with slow-digesting carbs.',
+                macros: { calories: 470, protein: 36, carbs: 42, fat: 14 },
+                tags: ['balanced', 'glp-friendly'],
+                preferences: ['all', 'dairy-free', 'glp'],
+                ingredients: ['shrimp', 'quinoa', 'cucumber', 'tomatoes', 'olive oil', 'lemon'],
+                why: 'Balances protein and carbs for steady energy.'
+            },
+            {
+                id: 'egg-white-wrap',
+                name: 'Egg White Veggie Wrap',
+                description: 'High-protein breakfast with light carbs.',
+                macros: { calories: 360, protein: 32, carbs: 28, fat: 10 },
+                tags: ['high-protein', 'balanced', 'glp-friendly'],
+                preferences: ['all', 'low-carb', 'glp'],
+                ingredients: ['egg whites', 'whole wheat wrap', 'spinach', 'peppers', 'onion'],
+                why: 'Protein-heavy start without heavy fats.'
+            },
+            {
+                id: 'cottage-bowl',
+                name: 'Cottage Cheese Snack Bowl',
+                description: 'Quick protein boost with light carbs.',
+                macros: { calories: 280, protein: 28, carbs: 18, fat: 6 },
+                tags: ['high-protein', 'balanced', 'glp-friendly'],
+                preferences: ['all', 'vegetarian', 'glp'],
+                ingredients: ['cottage cheese', 'berries', 'cinnamon'],
+                why: 'Closes protein gaps fast with minimal calories.'
+            },
+            {
+                id: 'tempeh-bowl',
+                name: 'Tempeh Grain Bowl',
+                description: 'Plant protein with hearty carbs.',
+                macros: { calories: 520, protein: 30, carbs: 60, fat: 18 },
+                tags: ['balanced', 'carb-focused', 'glp-friendly'],
+                preferences: ['all', 'vegetarian', 'dairy-free', 'glp'],
+                ingredients: ['tempeh', 'brown rice', 'kale', 'carrots', 'tamari'],
+                why: 'Plant-forward meal that boosts carbs and protein.'
+            },
+            {
+                id: 'steak-potato',
+                name: 'Sirloin + Roasted Potatoes',
+                description: 'High-calorie plate for deficit days.',
+                macros: { calories: 620, protein: 46, carbs: 52, fat: 24 },
+                tags: ['high-protein', 'balanced'],
+                preferences: ['all'],
+                ingredients: ['sirloin', 'potatoes', 'green beans', 'olive oil', 'garlic'],
+                why: 'Strong calories and protein to close bigger gaps.'
+            },
+            {
+                id: 'turkey-chili',
+                name: 'Turkey Chili',
+                description: 'Protein + fiber in a single pot.',
+                macros: { calories: 490, protein: 40, carbs: 45, fat: 14 },
+                tags: ['high-protein', 'balanced', 'glp-friendly'],
+                preferences: ['all', 'dairy-free', 'glp'],
+                ingredients: ['ground turkey', 'kidney beans', 'tomatoes', 'onion', 'chili powder'],
+                why: 'Adds protein and carbs with minimal prep.'
+            },
+            {
+                id: 'veggie-fajita-bowl',
+                name: 'Veggie Fajita Bowl',
+                description: 'Colorful, plant-based macro balance.',
+                macros: { calories: 440, protein: 22, carbs: 60, fat: 12 },
+                tags: ['balanced', 'carb-focused', 'glp-friendly'],
+                preferences: ['all', 'vegetarian', 'dairy-free', 'glp'],
+                ingredients: ['bell peppers', 'onion', 'black beans', 'rice', 'avocado', 'lime'],
+                why: 'Carb-focused to support energy needs without meat.'
+            }
+        ];
+
+        const templateState = {
+            initialized: false,
+            preference: 'all',
+            regenSeed: 0
+        };
+
+        function initTemplates() {
+            if (templateState.initialized) return;
+            templateState.initialized = true;
+
+            const select = document.getElementById('template-preference');
+            if (select) {
+                select.addEventListener('change', () => {
+                    templateState.preference = select.value;
+                    updateTemplates();
+                });
+            }
+
+            const regenerateBtn = document.getElementById('template-regenerate');
+            if (regenerateBtn) {
+                regenerateBtn.addEventListener('click', () => {
+                    templateState.regenSeed += 1;
+                    updateTemplates();
+                });
+            }
+
+            updateTemplates();
+        }
+
+        function setTemplateEmpty(isEmpty) {
+            const emptyEl = document.getElementById('template-empty');
+            const contentEl = document.getElementById('template-content');
+            if (isEmpty) {
+                emptyEl.style.display = 'block';
+                contentEl.style.display = 'none';
+            } else {
+                emptyEl.style.display = 'none';
+                contentEl.style.display = 'block';
+            }
+        }
+
+        function templateScore(template, deficits) {
+            let score = 0;
+            if (deficits.protein > 10 && template.tags.includes('high-protein')) score += 4;
+            if (deficits.carbs > 10 && template.tags.includes('carb-focused')) score += 3;
+            if (deficits.fat > 6 && template.tags.includes('healthy-fat')) score += 3;
+            if (deficits.calories > 150) score += template.macros.calories >= 500 ? 2 : 1;
+            if (deficits.carbs < -15 && template.tags.includes('low-carb')) score += 2;
+            if (template.tags.includes('balanced')) score += 1;
+            if (templateState.preference === 'glp') {
+                if (template.tags.includes('glp-friendly')) score += 3;
+                if (template.macros.fat > 20) score -= 3;
+            }
+            return score;
+        }
+
+        function rotateTemplates(sorted, preference) {
+            if (!sorted.length) return [];
+            const seed = (new Date().getDate() + preference.length + templateState.regenSeed) % sorted.length;
+            return sorted.slice(seed).concat(sorted.slice(0, seed));
+        }
+
+        function renderTemplates(templates, deficits) {
+            const cards = document.getElementById('template-cards');
+            const list = document.getElementById('template-shopping-list');
+            const why = document.getElementById('template-why');
+            const summary = document.getElementById('template-gap-summary');
+
+            cards.innerHTML = templates.map(template => `
+                <div class="template-card">
+                    <div class="template-title">${template.name}</div>
+                    <div class="template-desc">${template.description}</div>
+                    <div class="template-macros">
+                        <span>Calories: ${template.macros.calories}</span>
+                        <span>Protein: ${template.macros.protein}g</span>
+                        <span>Carbs: ${template.macros.carbs}g</span>
+                        <span>Fat: ${template.macros.fat}g</span>
+                    </div>
+                    <div class="template-meta">${template.why}</div>
+                    <ul class="template-ingredients">
+                        ${template.ingredients.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+
+            const ingredientSet = new Set();
+            templates.forEach(template => template.ingredients.forEach(item => ingredientSet.add(item)));
+            list.innerHTML = Array.from(ingredientSet).map(item => `<li>${item}</li>`).join('');
+
+            summary.textContent = `7-day macro gap scan: Protein ${deficits.protein > 0 ? `-${Math.round(deficits.protein)}g` : 'on track'}, Carbs ${deficits.carbs > 0 ? `-${Math.round(deficits.carbs)}g` : 'on track'}, Fat ${deficits.fat > 0 ? `-${Math.round(deficits.fat)}g` : 'on track'}, Calories ${deficits.calories > 0 ? `-${Math.round(deficits.calories)} cal` : 'on track'}.`;
+
+            const focus = deficits.protein > 10 ? 'protein' : deficits.carbs > 10 ? 'carbs' : deficits.fat > 6 ? 'healthy fats' : 'balanced macros';
+            if (templateState.preference === 'glp') {
+                why.textContent = 'GLP diet focus: smaller, protein-first meals with fiber and moderate fats to support satiety and minimize GI side effects.';
+            } else {
+                why.textContent = `These templates prioritize ${focus} to close your biggest gaps while keeping overall calories aligned with your daily targets.`;
+            }
+        }
+
+        async function updateTemplates() {
+            try {
+                const { start, end } = getDateRange(7);
+                const dailyTotals = await fetchDailyTotals(formatDate(start), formatDate(end));
+                if (!dailyTotals.length) {
+                    setTemplateEmpty(true);
+                    return;
+                }
+                setTemplateEmpty(false);
+
+                const days = dailyTotals.length;
+                const avg = dailyTotals.reduce((acc, day) => {
+                    acc.calories += Number(day.calories || 0);
+                    acc.protein += Number(day.protein || 0);
+                    acc.carbs += Number(day.carbs || 0);
+                    acc.fat += Number(day.fat || 0);
+                    return acc;
+                }, { calories: 0, protein: 0, carbs: 0, fat: 0 });
+
+                const avgTotals = {
+                    calories: avg.calories / days,
+                    protein: avg.protein / days,
+                    carbs: avg.carbs / days,
+                    fat: avg.fat / days
+                };
+
+                const deficits = {
+                    calories: TARGETS.calories - avgTotals.calories,
+                    protein: TARGETS.protein - avgTotals.protein,
+                    carbs: TARGETS.carbs - avgTotals.carbs,
+                    fat: TARGETS.fat - avgTotals.fat
+                };
+
+                const pref = templateState.preference;
+                const filtered = TEMPLATE_LIBRARY.filter(template => pref === 'all' || template.preferences.includes(pref));
+
+                const scored = filtered.map(template => ({
+                    template,
+                    score: templateScore(template, deficits)
+                })).sort((a, b) => b.score - a.score);
+
+                const rotated = rotateTemplates(scored.map(item => item.template), pref);
+                const selected = rotated.slice(0, 3);
+
+                renderTemplates(selected, deficits);
+            } catch (error) {
+                console.error('Template update failed:', error);
+                setTemplateEmpty(true);
+            }
+        }
+
+        function initAnalytics() {
+            if (analyticsState.initialized) return;
+            analyticsState.initialized = true;
+
+            document.querySelectorAll('.analytics-range-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.analytics-range-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    analyticsState.rangeDays = parseInt(btn.dataset.range, 10);
+                    updateAnalytics();
+                });
+            });
+
+            updateAnalytics();
+        }
+
+        function getDateRange(days) {
+            const end = new Date();
+            const start = new Date();
+            start.setDate(end.getDate() - (days - 1));
+            return { start, end };
+        }
+
+        function buildDateSeries(start, end) {
+            const dates = [];
+            const cursor = new Date(start);
+            while (cursor <= end) {
+                dates.push(formatDate(cursor));
+                cursor.setDate(cursor.getDate() + 1);
+            }
+            return dates;
+        }
+
+        function mapTotals(dailyTotals) {
+            const map = {};
+            dailyTotals.forEach(day => {
+                map[day.date] = {
+                    calories: Number(day.calories || 0),
+                    protein: Number(day.protein || 0),
+                    carbs: Number(day.carbs || 0),
+                    fat: Number(day.fat || 0)
+                };
+            });
+            return map;
+        }
+
+        function movingAverage(values, windowSize) {
+            return values.map((_, index) => {
+                if (index < windowSize - 1) return null;
+                const slice = values.slice(index - windowSize + 1, index + 1);
+                const sum = slice.reduce((acc, val) => acc + val, 0);
+                return sum / windowSize;
+            });
+        }
+
+        function setAnalyticsEmpty(isEmpty) {
+            const emptyEl = document.getElementById('analytics-empty');
+            const contentEl = document.getElementById('analytics-content');
+            if (isEmpty) {
+                emptyEl.style.display = 'block';
+                contentEl.style.display = 'none';
+            } else {
+                emptyEl.style.display = 'none';
+                contentEl.style.display = 'block';
+            }
+        }
+
+        async function fetchDailyTotals(startDate, endDate) {
+            const response = await fetch(`${API_BASE}/entries/daily-totals?start=${startDate}&end=${endDate}`);
+            const data = await response.json();
+            return data.dailyTotals || [];
+        }
+
+        async function fetchEntries(startDate, endDate) {
+            const response = await fetch(`${API_BASE}/entries/range?start=${startDate}&end=${endDate}`);
+            const data = await response.json();
+            return data.entries || [];
+        }
+
+        function updateChart(id, config) {
+            const ctx = document.getElementById(id);
+            if (!ctx || !window.Chart) return;
+            if (analyticsState.charts[id]) {
+                analyticsState.charts[id].data = config.data;
+                analyticsState.charts[id].options = config.options;
+                analyticsState.charts[id].update();
+            } else {
+                analyticsState.charts[id] = new Chart(ctx, config);
+            }
+        }
+
+        function renderHeatmap(dates, totalsMap) {
+            const container = document.getElementById('compliance-heatmap');
+            container.innerHTML = '';
+            dates.forEach(dateStr => {
+                const dayData = totalsMap[dateStr] || { calories: 0 };
+                const ratio = dayData.calories / TARGETS.calories;
+                let status = 'miss';
+                if (ratio >= 0.9 && ratio <= 1.1) status = 'hit';
+                else if (ratio >= 0.75 && ratio < 0.9) status = 'close';
+                const dayEl = document.createElement('div');
+                dayEl.className = `heatmap-day ${status}`;
+                dayEl.textContent = dateStr.split('-')[2];
+                container.appendChild(dayEl);
+            });
+        }
+
+        function renderInsights(insights) {
+            const container = document.getElementById('analytics-insights');
+            if (!container) return;
+            container.innerHTML = insights.map(text => `<div class="analytics-insights">${text}</div>`).join('');
+        }
+
+        function updateAnalyticsStats(rangeTotals, totals30Series, entries) {
+            const avgCal7 = totals30Series.slice(-7).reduce((sum, day) => sum + Number(day.calories || 0), 0) / Math.max(totals30Series.slice(-7).length, 1);
+            const avgCal30 = totals30Series.reduce((sum, day) => sum + Number(day.calories || 0), 0) / Math.max(totals30Series.length, 1);
+
+            document.getElementById('avg-cal-7').textContent = Math.round(avgCal7 || 0);
+            document.getElementById('avg-cal-30').textContent = Math.round(avgCal30 || 0);
+
+            const proteinDaysHit = totals30Series.filter(day => Number(day.protein || 0) >= TARGETS.protein).length;
+            const consistencyPct = totals30Series.length ? Math.round((proteinDaysHit / totals30Series.length) * 100) : 0;
+            const consistencyEl = document.getElementById('protein-consistency');
+            const consistencyNote = document.getElementById('protein-consistency-note');
+            consistencyEl.textContent = `${consistencyPct}%`;
+            if (consistencyPct > 80) {
+                consistencyNote.textContent = 'Excellent';
+            } else if (consistencyPct >= 60) {
+                consistencyNote.textContent = 'Improving';
+            } else {
+                consistencyNote.textContent = 'Needs focus';
+            }
+
+            const totalProtein = rangeTotals.reduce((sum, day) => sum + day.protein, 0);
+            const totalCalories = rangeTotals.reduce((sum, day) => sum + day.calories, 0);
+            const efficiency = totalCalories ? (totalProtein / totalCalories) * 100 : 0;
+            document.getElementById('protein-efficiency').textContent = efficiency.toFixed(1);
+
+            const foodCounts = {};
+            entries.forEach(entry => {
+                const name = entry.food_name || entry.description || 'Unknown';
+                foodCounts[name] = (foodCounts[name] || 0) + 1;
+            });
+            const topFoods = Object.entries(foodCounts)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+            const topFoodsList = document.getElementById('top-foods-list');
+            topFoodsList.innerHTML = topFoods.length ? topFoods.map(([name, count]) => `
+                <li><span>${name}</span><span class="analytics-metric">${count}x</span></li>
+            `).join('') : '<li><span>No foods logged</span><span class="analytics-metric">--</span></li>';
+
+            const bestCalDay = rangeTotals.reduce((best, day) => day.calories > best.calories ? day : best, { date: '--', calories: 0 });
+            const worstCalDay = rangeTotals.reduce((worst, day) => (day.calories < worst.calories ? day : worst), { date: '--', calories: Number.MAX_VALUE });
+            const bestProteinDay = rangeTotals.reduce((best, day) => day.protein > best.protein ? day : best, { date: '--', protein: 0 });
+
+            const outliersList = document.getElementById('macro-outliers');
+            outliersList.innerHTML = [
+                `<li><span>Highest Calories</span><span class="analytics-metric">${bestCalDay.date} (${Math.round(bestCalDay.calories)} cal)</span></li>`,
+                `<li><span>Lowest Calories</span><span class="analytics-metric">${worstCalDay.date} (${Math.round(worstCalDay.calories)} cal)</span></li>`,
+                `<li><span>Best Protein</span><span class="analytics-metric">${bestProteinDay.date} (${Math.round(bestProteinDay.protein)} g)</span></li>`
+            ].join('');
+        }
+
+        function updateWeekComparison(currentWeek, previousWeek) {
+            const currentAvg = aggregateAverage(currentWeek);
+            const previousAvg = aggregateAverage(previousWeek);
+            document.getElementById('wow-current-cal').textContent = Math.round(currentAvg.calories);
+            document.getElementById('wow-current-pro').textContent = Math.round(currentAvg.protein);
+            document.getElementById('wow-current-carb').textContent = Math.round(currentAvg.carbs);
+            document.getElementById('wow-current-fat').textContent = Math.round(currentAvg.fat);
+            document.getElementById('wow-prev-cal').textContent = Math.round(previousAvg.calories);
+            document.getElementById('wow-prev-pro').textContent = Math.round(previousAvg.protein);
+            document.getElementById('wow-prev-carb').textContent = Math.round(previousAvg.carbs);
+            document.getElementById('wow-prev-fat').textContent = Math.round(previousAvg.fat);
+        }
+
+        function aggregateAverage(days) {
+            const count = days.length || 1;
+            return {
+                calories: days.reduce((sum, d) => sum + d.calories, 0) / count,
+                protein: days.reduce((sum, d) => sum + d.protein, 0) / count,
+                carbs: days.reduce((sum, d) => sum + d.carbs, 0) / count,
+                fat: days.reduce((sum, d) => sum + d.fat, 0) / count
+            };
+        }
+
+        function buildInsights(rangeTotals, entries) {
+            const insights = [];
+            const weekendDays = rangeTotals.filter(day => {
+                const date = new Date(day.date);
+                const dayIndex = date.getDay();
+                return dayIndex === 0 || dayIndex === 6;
+            });
+            const weekdayDays = rangeTotals.filter(day => {
+                const date = new Date(day.date);
+                const dayIndex = date.getDay();
+                return dayIndex > 0 && dayIndex < 6;
+            });
+            const weekendAvg = weekendDays.reduce((sum, d) => sum + d.calories, 0) / Math.max(weekendDays.length, 1);
+            const weekdayAvg = weekdayDays.reduce((sum, d) => sum + d.calories, 0) / Math.max(weekdayDays.length, 1);
+            if (weekendAvg && weekdayAvg) {
+                const diffPct = Math.round(((weekendAvg - weekdayAvg) / weekdayAvg) * 100);
+                if (Math.abs(diffPct) >= 10) {
+                    const trend = diffPct > 0 ? 'more' : 'less';
+                    insights.push(`Pattern detected: You consume about ${Math.abs(diffPct)}% ${trend} calories on weekends.`);
+                }
+            }
+
+            const avgProtein = rangeTotals.reduce((sum, d) => sum + d.protein, 0) / Math.max(rangeTotals.length, 1);
+            const proteinGap = Math.round(TARGETS.protein - avgProtein);
+            if (proteinGap > 5) {
+                insights.push(`Goal gap: You're averaging ${Math.round(avgProtein)}g protein, about ${proteinGap}g short of target. Consider adding lean protein like chicken, Greek yogurt, or tofu.`);
+            } else {
+                insights.push(`Goal gap: You're averaging ${Math.round(avgProtein)}g protein, right on pace with your ${TARGETS.protein}g target.`);
+            }
+
+            const mealCalories = entries.reduce((acc, entry) => {
+                const meal = entry.meal_type || 'other';
+                acc[meal] = (acc[meal] || 0) + Number(entry.calories || 0);
+                return acc;
+            }, {});
+            const totalMealCalories = Object.values(mealCalories).reduce((sum, val) => sum + val, 0) || 1;
+            const snackShare = Math.round(((mealCalories.snack || 0) / totalMealCalories) * 100);
+            if (snackShare >= 30) {
+                insights.push(`Meal timing: Snacks account for ${snackShare}% of your calories. Consider shifting some energy to lunch or dinner for steadier fueling.`);
+            }
+
+            const avgCalories = rangeTotals.reduce((sum, d) => sum + d.calories, 0) / Math.max(rangeTotals.length, 1);
+            const weeklyTarget = TARGETS.calories * 7;
+            const projectedWeekly = Math.round(avgCalories * 7);
+            if (projectedWeekly > weeklyTarget) {
+                insights.push(`Trend forecast: At your current pace (${Math.round(avgCalories)} cal/day), you'll exceed your weekly target by ${projectedWeekly - weeklyTarget} calories.`);
+            } else {
+                insights.push(`Trend forecast: At your current pace (${Math.round(avgCalories)} cal/day), you'll stay ${weeklyTarget - projectedWeekly} calories under your weekly target.`);
+            }
+
+            if (!insights.length) {
+                insights.push('Keep logging meals to unlock deeper insights.');
+            }
+
+            renderInsights(insights.slice(0, 4));
+        }
+
+        async function updateAnalytics() {
+            try {
+                const { start, end } = getDateRange(analyticsState.rangeDays);
+                const { start: heatmapStart, end: heatmapEnd } = getDateRange(30);
+                const [dailyTotals, entries, dailyTotals30] = await Promise.all([
+                    fetchDailyTotals(formatDate(start), formatDate(end)),
+                    fetchEntries(formatDate(start), formatDate(end)),
+                    fetchDailyTotals(formatDate(heatmapStart), formatDate(heatmapEnd))
+                ]);
+
+                if (!dailyTotals.length && !entries.length) {
+                    setAnalyticsEmpty(true);
+                    return;
+                }
+                setAnalyticsEmpty(false);
+
+                const dateSeries = buildDateSeries(start, end);
+                const totalsMap = mapTotals(dailyTotals);
+                const rangeTotals = dateSeries.map(date => ({
+                    date,
+                    ... (totalsMap[date] || { calories: 0, protein: 0, carbs: 0, fat: 0 })
+                }));
+
+                const labels = dateSeries.map(date => {
+                    const parts = date.split('-');
+                    return `${parts[1]}/${parts[2]}`;
+                });
+
+                const calories = rangeTotals.map(day => day.calories);
+                const protein = rangeTotals.map(day => day.protein);
+                const carbs = rangeTotals.map(day => day.carbs);
+                const fat = rangeTotals.map(day => day.fat);
+
+                updateChart('calorieLineChart', {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: 'Calories',
+                                data: calories,
+                                borderColor: '#ff4757',
+                                backgroundColor: 'rgba(255, 71, 87, 0.15)',
+                                tension: 0.3,
+                                fill: true
+                            },
+                            {
+                                label: 'Target',
+                                data: calories.map(() => TARGETS.calories),
+                                borderColor: 'rgba(255, 255, 255, 0.4)',
+                                borderDash: [6, 6],
+                                pointRadius: 0
+                            }
+                        ]
+                    },
+                    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+
+                updateChart('macroStackChart', {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'Protein', data: protein, backgroundColor: 'rgba(0, 212, 255, 0.6)' },
+                            { label: 'Carbs', data: carbs, backgroundColor: 'rgba(123, 237, 159, 0.6)' },
+                            { label: 'Fat', data: fat, backgroundColor: 'rgba(255, 165, 2, 0.6)' }
+                        ]
+                    },
+                    options: { responsive: true, plugins: { legend: { display: true } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+                });
+
+                const movingAvg = movingAverage(calories, 7);
+                updateChart('weeklyTrendChart', {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: 'Calories',
+                                data: calories,
+                                borderColor: '#ff4757',
+                                backgroundColor: 'rgba(255, 71, 87, 0.2)',
+                                tension: 0.35,
+                                fill: true
+                            },
+                            {
+                                label: '7-Day Avg',
+                                data: movingAvg,
+                                borderColor: 'rgba(0, 212, 255, 0.8)',
+                                borderDash: [4, 4],
+                                pointRadius: 0
+                            }
+                        ]
+                    },
+                    options: { responsive: true, plugins: { legend: { display: true } }, scales: { y: { beginAtZero: true } } }
+                });
+
+                updateChart('macroBalanceChart', {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Protein', 'Carbs', 'Fat'],
+                        datasets: [{
+                            data: [protein.reduce((a, b) => a + b, 0), carbs.reduce((a, b) => a + b, 0), fat.reduce((a, b) => a + b, 0)],
+                            backgroundColor: ['rgba(0, 212, 255, 0.7)', 'rgba(123, 237, 159, 0.7)', 'rgba(255, 165, 2, 0.7)']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } },
+                        layout: { padding: { bottom: 8 } }
+                    }
+                });
+
+                const dowTotals = Array.from({ length: 7 }, () => ({ calories: 0, count: 0 }));
+                rangeTotals.forEach(day => {
+                    const dow = new Date(day.date).getDay();
+                    dowTotals[dow].calories += day.calories;
+                    dowTotals[dow].count += 1;
+                });
+                const dowLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                const dowValues = dowTotals.map(day => day.count ? day.calories / day.count : 0);
+                updateChart('dowChart', {
+                    type: 'line',
+                    data: {
+                        labels: dowLabels,
+                        datasets: [{
+                            label: 'Avg Calories',
+                            data: dowValues,
+                            borderColor: 'rgba(0, 212, 255, 0.9)',
+                            backgroundColor: 'rgba(0, 212, 255, 0.2)',
+                            tension: 0.35,
+                            fill: true
+                        }]
+                    },
+                    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+
+                const heatmapDates = buildDateSeries(heatmapStart, heatmapEnd);
+                const heatmapMap = mapTotals(dailyTotals30);
+                const totals30Series = heatmapDates.map(date => ({
+                    date,
+                    ... (heatmapMap[date] || { calories: 0, protein: 0, carbs: 0, fat: 0 })
+                }));
+                renderHeatmap(heatmapDates, heatmapMap);
+
+                updateAnalyticsStats(rangeTotals, totals30Series, entries);
+
+                updateWeekComparison(rangeTotals.slice(-7), rangeTotals.slice(-14, -7));
+
+                buildInsights(rangeTotals, entries);
+            } catch (error) {
+                console.error('Analytics update failed:', error);
+                setAnalyticsEmpty(true);
+            }
         }
 
         // ============================================
@@ -1811,6 +3094,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             loadData();
             loadFoodHistory();
+            initTemplates();
         });
     </script>
 

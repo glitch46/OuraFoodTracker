@@ -1,1 +1,41 @@
-[{"nutrition.db');\nconst db = new sqlite3.Database(dbPath);\n\nconst dbRun = promisify(db.run.bind(db));\n\nasync function addEntry() {\n  try {\n    const today = new Date().toISOString().split('T')[0];\n    const meal_type = 'snacks';\n    const food_name = 'Protein shake with 1 cup milk and 2 scoops protein powder';\n    const calories = 277;\n    const protein = 30;\n    const carbs = 12;\n    const fat = 6;\n\n    console.log(": "dding entry:');\n    console.log('  Date:'", 'Food': ', food_name);\n    console.log(', 'Calories': ", calories);\n    console.log('  Protein:", "g');\n    console.log(": "at:'", "g');\n\n    // Insert the entry\n    await dbRun(\n      'INSERT INTO nutrition_entries (date, meal_type, food_name, calories, protein, carbs, fat) VALUES (?, ?, ?, ?, ?, ?, ?)',\n      [today, meal_type, food_name, calories, protein, carbs, fat]\n    );\n\n    console.log('Entry added successfully!": ''}, {'entry': ', error);\n    process.exit(1);\n  } finally {\n    db.close();\n  }\n}\n\naddEntry();'}]
+const path = require('path');
+const sqlite3 = require('sqlite3').verbose();
+
+function getArg(flag, fallback = null) {
+  const idx = process.argv.indexOf(flag);
+  if (idx === -1) return fallback;
+  const value = process.argv[idx + 1];
+  return value === undefined ? fallback : value;
+}
+
+const dbPath = path.join(__dirname, 'nutrition.db');
+const db = new sqlite3.Database(dbPath);
+
+const date = getArg('--date', new Date().toISOString().split('T')[0]);
+const meal_type = getArg('--meal_type');
+const food_name = getArg('--food_name');
+const calories = parseInt(getArg('--calories', '0'), 10) || 0;
+const protein = parseInt(getArg('--protein', '0'), 10) || 0;
+const carbs = parseInt(getArg('--carbs', '0'), 10) || 0;
+const fat = parseInt(getArg('--fat', '0'), 10) || 0;
+
+if (!meal_type || !food_name) {
+  console.error('Missing required args: --meal_type and --food_name');
+  console.error('Example: node add-entry.js --date 2026-02-13 --meal_type dinner --food_name "1/4 cup dry rice" --calories 150 --protein 3 --carbs 34 --fat 0');
+  process.exit(1);
+}
+
+const sql = 'INSERT INTO nutrition_entries (date, meal_type, food_name, calories, protein, carbs, fat) VALUES (?, ?, ?, ?, ?, ?, ?)';
+const params = [date, meal_type, food_name, calories, protein, carbs, fat];
+
+console.log('Adding entry:', { date, meal_type, food_name, calories, protein, carbs, fat });
+
+db.run(sql, params, function(err) {
+  if (err) {
+    console.error('Insert failed:', err.message);
+    db.close();
+    process.exit(1);
+  }
+  console.log('Entry added. ID:', this.lastID);
+  db.close();
+});

@@ -98,6 +98,42 @@ app.get('/learn', (req, res) => {
 // NUTRITION ENTRIES ENDPOINTS
 // ============================================================
 
+// Get nutrition entries for a date range (for analytics)
+app.get('/api/v1/entries/range', async (req, res) => {
+  try {
+    const { start, end } = req.query;
+    if (!start || !end) {
+      return res.status(400).json({ error: 'start and end query parameters are required (YYYY-MM-DD format)' });
+    }
+    const entries = await dbAll(
+      'SELECT * FROM nutrition_entries WHERE date BETWEEN ? AND ? ORDER BY date, created_at',
+      [start, end]
+    );
+    res.json({ start, end, entries });
+  } catch (error) {
+    console.error('Error fetching entry range:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get aggregated daily totals for a date range (optimized for charts)
+app.get('/api/v1/entries/daily-totals', async (req, res) => {
+  try {
+    const { start, end } = req.query;
+    if (!start || !end) {
+      return res.status(400).json({ error: 'start and end query parameters are required (YYYY-MM-DD format)' });
+    }
+    const dailyTotals = await dbAll(
+      'SELECT date, SUM(calories) as calories, SUM(protein) as protein, SUM(carbs) as carbs, SUM(fat) as fat, COUNT(*) as entry_count FROM nutrition_entries WHERE date BETWEEN ? AND ? GROUP BY date ORDER BY date',
+      [start, end]
+    );
+    res.json({ start, end, dailyTotals });
+  } catch (error) {
+    console.error('Error fetching daily totals:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Get nutrition entries for a specific date
 app.get('/api/v1/entries/:date', async (req, res) => {
   try {
@@ -170,6 +206,7 @@ app.delete('/api/v1/entries/:id', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
 
 // ============================================================
 // FOOD HISTORY ENDPOINTS

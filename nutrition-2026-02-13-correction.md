@@ -1,0 +1,1 @@
+Correction: The nutrition-tracker dashboard you want is on the local tracker server at /home/chad/.openclaw/workspace/nutrition-tracker-local with the UI at http://192.168.1.253:3001/dashboard (not 3002). I’ve updated logs accordingly if you want me to move or re-log the data to the correct endpoint.
